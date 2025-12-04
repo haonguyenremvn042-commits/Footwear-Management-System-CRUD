@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Services\User\UserServiceInterface;
 
 class UsersController extends Controller
 {
-    protected $userRepo;
+    protected UserServiceInterface $userService;
 
-    public function __construct(UserRepositoryInterface $userRepo)
+    public function __construct(UserServiceInterface $userService)
     {
-        $this->userRepo = $userRepo;
+        $this->userService = $userService;
     }
 
     /**
@@ -20,8 +20,9 @@ class UsersController extends Controller
     public function index(Request $request)
     {
         $search = $request->keyword;
-        $users = $this->userRepo->getAll($search);
-        return view('admin.user.index', compact('users', 'search'));
+        $users = $this->userService->getAll($search);
+
+        return view('admin.user.index', ['users' => $users]);
     }
 
     /**
@@ -41,14 +42,17 @@ class UsersController extends Controller
             'role'     => 'required',
         ]);
 
-        $this->userRepo->create($request->all());
-        return redirect()->route('users.index')->with('success', 'User created!');
+        $this->userService->create($request->all());
+
+        return redirect()->route('users.index')
+                         ->with('success', 'User created!');
     }
 
     public function edit($id)
     {
-        $user = $this->userRepo->findById($id);
-        return view('admin.users.edit', compact('user'));
+        $user = $this->userService->findById($id);
+
+        return view('admin.user.edit', ['user' => $user]);
     }
 
     public function update(Request $request, $id)
@@ -59,13 +63,17 @@ class UsersController extends Controller
             'role'  => 'required',
         ]);
 
-        $this->userRepo->update($id, $request->all());
-        return redirect()->route('users.index')->with('success', 'User updated!');
+        $this->userService->update($id, $request->all());
+
+        return redirect()->route('users.index')
+                         ->with('success', 'User updated!');
     }
 
     public function destroy($id)
     {
-        $this->userRepo->delete($id);
-        return redirect()->route('users.index')->with('success', 'User deleted!');
+        $this->userService->delete($id);
+
+        return redirect()->route('users.index')
+                         ->with('success', 'User deleted!');
     }
 }

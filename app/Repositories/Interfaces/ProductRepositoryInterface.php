@@ -2,15 +2,33 @@
 
 namespace App\Repositories\Interfaces;
 
+use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface ProductRepositoryInterface
 {
-    public function getAll();
+    /**
+     * Lấy danh sách sản phẩm (tìm kiếm + phân trang).
+     */
+    public function getAll(?string $search = null, int $perPage = 10): LengthAwarePaginator;
 
-    public function findById($id);
+    /**
+     * Lấy sản phẩm theo ID.
+     */
+    public function findById(int $id): ?Product;
 
-    public function create(array $data);
+    /**
+     * Tạo sản phẩm.
+     */
+    public function create(array $data): Product;
 
-    public function update($id, array $data);
+    /**
+     * Cập nhật sản phẩm theo ID.
+     */
+    public function update(int $id, array $data): ?Product;
 
-    public function delete($id);
+    /**
+     * Xóa sản phẩm theo ID.
+     */
+    public function delete(int $id): bool;
 }
