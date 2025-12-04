@@ -78,13 +78,13 @@
                             <div class="flex justify-center space-x-2">
 
                                 <!-- Edit -->
-                                <a href="{{ route('users.edit', $user->id) }}"
+                                <a href="{{ route('users.edit', $user->user_id) }}"
                                    class="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500 transition text-sm">
                                     Edit
                                 </a>
 
                                 <!-- Delete -->
-                                <form action="{{ route('users.destroy', $user->id) }}"
+                                <form action="{{ route('users.destroy', $user->user_id) }}"
                                       method="POST"
                                       onsubmit="return confirm('Delete this user?')">
                                     @csrf

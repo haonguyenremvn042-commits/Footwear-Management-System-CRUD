@@ -4,31 +4,59 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\Customer;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CustomerRepository implements CustomerRepositoryInterface
 {
-    public function getAll($perPage = 10)
+    protected Customer $model;
+
+    public function __construct(Customer $model)
     {
-        return Customer::paginate($perPage);
+        $this->model = $model;
     }
 
-    public function find($id)
+    public function getAll(?string $search = null, int $perPage = 10): LengthAwarePaginator
     {
-        return Customer::findOrFail($id);
+        return $this->model
+            ->when($search, function ($query) use ($search) {
+                $query->where('customer_name', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%");
+            })
+            ->orderBy('customer_id', 'DESC')
+            ->paginate($perPage);
     }
 
-    public function create(array $data)
+    public function findById(int|string $id): ?Customer
     {
-        return Customer::create($data);
+        return $this->model->find($id);
     }
 
-    public function update($id, array $data)
+    public function create(array $data): Customer
     {
-        return Customer::where('customer_id', $id)->update($data);
+        return $this->model->create($data);
     }
 
-    public function delete($id)
+    public function update(int|string $id, array $data): ?Customer
     {
-        return Customer::destroy($id);
+        $customer = $this->model->find($id);
+
+        if (!$customer) {
+            return null;
+        }
+
+        $customer->update($data);
+
+        return $customer;
+    }
+
+    public function delete(int|string $id): bool
+    {
+        $customer = $this->model->find($id);
+
+        if (!$customer) {
+            return false;
+        }
+
+        return (bool) $customer->delete();
     }
 }

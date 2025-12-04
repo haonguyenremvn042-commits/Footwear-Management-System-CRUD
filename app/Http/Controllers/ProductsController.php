@@ -3,15 +3,13 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Services\ProductService;
-use App\Models\ProductCategories;
-use App\Models\Brand;
-use App\Models\Product;
-
+use App\Services\Product\ProductService;
+use App\Http\Requests\ProductStoreRequest;
+// use App\Http\Requests\ProductUpdateRequest;
 
 class ProductsController extends Controller
 {
-    protected $service;
+    protected ProductService $service;
 
     public function __construct(ProductService $service)
     {
@@ -23,41 +21,30 @@ class ProductsController extends Controller
      */
     public function index(Request $request)
     {
-    $query = Product::query();
+        $products = $this->service->getAllProducts($request->get('search'));
 
-    if ($request->filled('search')) {
-        $search = $request->search;
-        $query->where('product_name', 'LIKE', "%{$search}%");
+        return view('admin.products.index', ['products' => $products]);
     }
-
-    $products = $query->with(['category', 'brand'])
-                      ->orderBy('product_id', 'desc')
-                      ->paginate(10);
-
-    return view('admin.products.index', compact('products'));
-    }
-
 
     /**
      * Show the form for creating a new product.
      */
     public function create()
     {
-        $categories = ProductCategories::orderBy('category_name')->get();
-        $brands = Brand::orderBy('brand_name')->get();
-        return view('admin.products.create', compact('categories', 'brands'));
-        // hoặc ->with(['categories' => $categories, 'brands' => $brands]);
+        $data = $this->service->getFormData();
+
+        return view('admin.products.create', $data);
     }
 
     /**
      * Store a newly created product.
      */
-    public function store(Request $request)
+    public function store(ProductStoreRequest $request)
     {
-        $product = $this->service->createProduct($request->all());
+        $this->service->createProduct($request->validated());
 
         return redirect()->route('products.index')
-                         ->with('success', 'Product created successfully.');
+            ->with('success', 'Product created successfully.');
     }
 
     /**
@@ -67,29 +54,29 @@ class ProductsController extends Controller
     {
         $product = $this->service->getProductById($id);
 
-        return view('admin.products.show', compact('product'));
+        return view('admin.products.show', ['product' => $product]);
     }
 
     /**
      * Show the form for editing the specified product.
      */
-    public function edit(string $id)
-    {
-        $product = $this->service->getProductById($id);
+    // public function edit(string $id)
+    // {
+    //     $data = $this->service->getEditData($id);
 
-        return view('admin.products.edit', compact('product'));
-    }
+    //     return view('admin.products.edit', $data);
+    // }
 
-    /**
-     * Update the specified product.
-     */
-    public function update(Request $request, string $id)
-    {
-        $this->service->updateProduct($id, $request->all());
+    // /**
+    //  * Update the specified product.
+    //  */
+    // public function update(ProductUpdateRequest $request, string $id)
+    // {
+    //     $this->service->updateProduct($id, $request->validated());
 
-        return redirect()->route('products.index')
-                         ->with('success', 'Product updated successfully.');
-    }
+    //     return redirect()->route('products.index')
+    //         ->with('success', 'Product updated successfully.');
+    // }
 
     /**
      * Remove the specified product.
@@ -99,6 +86,6 @@ class ProductsController extends Controller
         $this->service->deleteProduct($id);
 
         return redirect()->route('products.index')
-                         ->with('success', 'Product deleted successfully.');
+            ->with('success', 'Product deleted successfully.');
     }
 }

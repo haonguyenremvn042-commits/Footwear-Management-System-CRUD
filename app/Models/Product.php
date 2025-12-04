@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\ProductCategory;
+use App\Models\Brand;
 
 class Product extends Model
 {
     protected $table = 'products';
     protected $primaryKey = 'product_id';
 
-    // Laravel không tự fill timestamps → nhưng CSDL vẫn có cột created_at, updated_at
     public $timestamps = false;
 
     protected $fillable = [
@@ -23,22 +25,31 @@ class Product extends Model
         'color',
         'size',
         'image',
-        'description'
+        'description',
+        'created_at',
+        'updated_at'
     ];
 
-    // Convert created_at / updated_at to Carbon
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'price' => 'decimal:2',
+        'import_price' => 'decimal:2',
+        'stock' => 'integer'
     ];
 
-    // Relationships
-    public function category()
+    /**
+     * Relationship: Product belongs to Category
+     */
+    public function category(): BelongsTo
     {
-        return $this->belongsTo(ProductCategories::class, 'category_id', 'category_id');
+        return $this->belongsTo(ProductCategory::class, 'category_id', 'category_id');
     }
 
-    public function brand()
+    /**
+     * Relationship: Product belongs to Brand
+     */
+    public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class, 'brand_id', 'brand_id');
     }
