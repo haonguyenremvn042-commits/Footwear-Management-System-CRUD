@@ -6,20 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('sizes', function (Blueprint $table) {
-            $table->integer('size_id', true);
-            $table->string('size_value', 10);
+            $table->unsignedBigInteger('size_id')->autoIncrement();
+            $table->integer('size_value');
+            $table->string('description')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('sizes');

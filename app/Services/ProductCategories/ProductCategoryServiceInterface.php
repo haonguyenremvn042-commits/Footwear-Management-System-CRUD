@@ -2,30 +2,59 @@
 
 namespace App\Services\ProductCategories;
 
+/**
+ * Interface ProductCategoryServiceInterface
+ *
+ * Defines the service operations for managing product categories.
+ */
 interface ProductCategoryServiceInterface
 {
     /**
-     * Get all product categories.
+     * Retrieve all product categories.
+     *
+     * @return mixed
      */
     public function getAll();
 
     /**
-     * Store a new product category.
+     * Paginate product categories with optional filters.
+     *
+     * @param array $filters
+     * @param int $perPage
+     * @return mixed
+     */
+    public function paginate(array $filters = [], int $perPage = 10);
+
+    /**
+     * Create a new product category.
+     *
+     * @param array $data  The data used to create the category.
+     * @return mixed
      */
     public function store(array $data);
 
     /**
-     * Find a category by ID.
+     * Find a product category by its ID.
+     *
+     * @param int|string $id  The category ID.
+     * @return mixed
      */
     public function find(int|string $id);
 
     /**
-     * Update a category by ID.
+     * Update a product category by its ID.
+     *
+     * @param int|string $id   The category ID.
+     * @param array $data      The data to update.
+     * @return mixed
      */
     public function update(int|string $id, array $data);
 
     /**
-     * Delete a category by ID.
+     * Delete a product category by its ID.
+     *
+     * @param string|int $id  The category ID.
+     * @return bool
      */
-    public function delete(string $id): bool;
+    public function delete(string|int $id): bool;
 }

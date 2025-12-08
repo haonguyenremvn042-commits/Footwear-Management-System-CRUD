@@ -19,6 +19,13 @@
             Đăng nhập hệ thống
         </h2>
 
+        {{-- Success message --}}
+        @if(session('success'))
+            <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
         {{-- Error messages --}}
         @if(session('error'))
             <div class="mb-4 p-3 bg-red-100 text-red-600 rounded-lg text-sm">
@@ -53,6 +60,7 @@
                 <label class="block font-semibold text-gray-700">Mật khẩu</label>
                 <input
                     name="password"
+                    type="password"
                     class="w-full mt-1 px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                     placeholder="Nhập mật khẩu"
                     required

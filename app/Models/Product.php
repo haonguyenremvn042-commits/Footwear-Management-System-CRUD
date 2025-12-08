@@ -7,13 +7,40 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\ProductCategory;
 use App\Models\Brand;
 
+/**
+ * Product Model
+ * 
+ * Represents a product entity in the system.
+ * Products belong to categories and brands, can have multiple images and sizes.
+ */
 class Product extends Model
 {
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
     protected $table = 'products';
+
+    /**
+     * The primary key associated with the table.
+     *
+     * @var string
+     */
     protected $primaryKey = 'product_id';
 
+    /**
+     * Indicates if the model should maintain timestamps.
+     *
+     * @var bool
+     */
     public $timestamps = false;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
     protected $fillable = [
         'product_name',
         'sku',
@@ -24,12 +51,16 @@ class Product extends Model
         'import_price',
         'color',
         'size',
-        'image',
         'description',
         'created_at',
         'updated_at'
     ];
 
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -39,7 +70,9 @@ class Product extends Model
     ];
 
     /**
-     * Relationship: Product belongs to Category
+     * Get the category that the product belongs to.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function category(): BelongsTo
     {
@@ -47,10 +80,43 @@ class Product extends Model
     }
 
     /**
-     * Relationship: Product belongs to Brand
+     * Get the brand that the product belongs to.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class, 'brand_id', 'brand_id');
+    }
+
+    /**
+     * Get all images associated with the product.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class, 'product_id', 'product_id');
+    }
+
+    /**
+     * Get the main image for the product.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function mainImage()
+    {
+        return $this->hasOne(ProductImage::class, 'product_id', 'product_id')
+                    ->where('is_main', 1);
+    }
+
+    /**
+     * Get all sizes associated with the product.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class, 'product_size', 'product_id', 'size_id');
     }
 }

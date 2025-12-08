@@ -2,39 +2,88 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Brand\BrandRequest;
+use App\Http\Requests\BrandRequest;
 use App\Services\Brand\BrandServiceInterface;
 
 class BrandController extends Controller
 {
-    protected $brandService;
+    /**
+     * @var BrandServiceInterface
+     */
+    protected BrandServiceInterface $brandService;
 
+    /**
+     * Inject BrandServiceInterface.
+     */
     public function __construct(BrandServiceInterface $brandService)
     {
         $this->brandService = $brandService;
     }
 
+    /**
+     * Display all brands with optional search.
+     */
     public function index()
     {
-        $brands = $this->brandService->getAll();
-        return view('brands.index', compact('brands'));
+        $search = request('search');
+        $perPage = request('per_page', 10);
+        
+        $brands = $this->brandService->getAll($search, $perPage);
+
+        return view('admin.brand.index', compact('brands'));
     }
 
+    /**
+     * Show create form.
+     */
+    public function create()
+    {
+        return view('admin.brand.create');
+    }
+
+    /**
+     * Store a new brand.
+     */
     public function store(BrandRequest $request)
     {
-        $this->brandService->store($request->validated());
-        return redirect()->back()->with('success', 'Brand created successfully');
+        $this->brandService->create($request->validated());
+
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Brand created successfully');
     }
 
-    public function update(BrandRequest $request, $id)
+    /**
+     * Show edit form.
+     */
+    public function edit(int $id)
+    {
+        $brand = $this->brandService->find($id);
+
+        return view('admin.brand.edit', compact('brand'));
+    }
+
+    /**
+     * Update existing brand.
+     */
+    public function update(BrandRequest $request, int $id)
     {
         $this->brandService->update($id, $request->validated());
-        return redirect()->back()->with('success', 'Brand updated successfully');
+
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Brand updated successfully');
     }
 
-    public function destroy($id)
+    /**
+     * Delete brand.
+     */
+    public function destroy(int $id)
     {
         $this->brandService->delete($id);
-        return redirect()->back()->with('success', 'Brand deleted successfully');
+
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Brand deleted successfully');
     }
 }

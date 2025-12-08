@@ -7,7 +7,7 @@
 
     <form id="productForm"
           method="POST"
-          action="{{ route('products.store') }}"
+          action="{{ route('admin.products.store') }}"
           enctype="multipart/form-data"
           class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-6 rounded-lg shadow">
 
@@ -153,13 +153,20 @@
 
         {{-- Size --}}
         <div>
-            <label for="size" class="block font-medium mb-1">Kích thước</label>
-            <input type="text"
-                   name="size"
-                   id="size"
-                   value="{{ old('size') }}"
-                   placeholder="Ví dụ: M, L, XL"
-                   class="w-full border rounded-lg px-4 py-2">
+            <label for="sizes" class="block font-medium mb-1">Kích thước</label>
+            <select name="sizes[]" id="sizes" multiple
+                    class="w-full border rounded-lg px-4 py-2 h-40">
+
+                @foreach ($sizes as $s)
+                    <option value="{{ $s->size_id }}"
+                        {{ (collect(old('sizes'))->contains($s->size_id)) ? 'selected' : '' }}>
+                        {{ $s->size_value }}
+                    </option>
+                @endforeach
+
+            </select>
+
+            <p class="text-sm text-gray-500 mt-1">Giữ Ctrl (Windows) hoặc Cmd (Mac) để chọn nhiều.</p>
         </div>
 
         {{-- Image Upload --}}
@@ -167,7 +174,8 @@
             <label for="image" class="block font-medium mb-1">Ảnh sản phẩm</label>
 
             <input type="file"
-                   name="image"
+                   name="image[]"
+                   multiple
                    id="image"
                    accept="image/*"
                    class="w-full border rounded-lg px-4 py-2"
