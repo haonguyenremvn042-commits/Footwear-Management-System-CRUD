@@ -2,15 +2,54 @@
 
 namespace App\Services\User;
 
+use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * Interface UserServiceInterface
+ *
+ * Defines all service-level operations related to user management.
+ */
 interface UserServiceInterface
 {
-    public function getAll($search = null);
+    /**
+     * Retrieve all users with optional search filter.
+     *
+     * @param string|null $search  Optional search keyword.
+     * @return LengthAwarePaginator
+     */
+    public function getAll(?string $search = null, ?string $role = null): LengthAwarePaginator;
 
-    public function findById($id);
+    /**
+     * Find a user by their ID.
+     *
+     * @param int|string $id  The user ID.
+     * @return User|null
+     */
+    public function findById(int|string $id): ?User;
 
-    public function create(array $data);
+    /**
+     * Create a new user.
+     *
+     * @param array $data  User data to be created.
+     * @return User
+     */
+    public function create(array $data): User;
 
-    public function update($id, array $data);
+    /**
+     * Update an existing user.
+     *
+     * @param int|string $id  The user ID.
+     * @param array $data      Updated user data.
+     * @return User|null
+     */
+    public function update(int|string $id, array $data): ?User;
 
-    public function delete($id);
+    /**
+     * Delete a user by ID.
+     *
+     * @param int|string $id  The user ID.
+     * @return bool
+     */
+    public function delete(int|string $id): bool;
 }

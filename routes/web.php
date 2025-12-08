@@ -6,26 +6,62 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomersController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductCategoryController;
+use App\Http\Controllers\BrandController;
 
-Route::get('/', function () {
-    return redirect('/admin');
+
+// ==========================
+// REDIRECT ROOT
+// ==========================
+Route::get('/', fn() => redirect()->route('login'));
+
+
+// ==========================
+// AUTH ROUTES
+// ==========================
+// GUEST (CHƯA LOGIN)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
+// LOGOUT (CẦN LOGIN)
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+// ==========================
+// ADMIN + STAFF SHARED ROUTES
+// ==========================
 
-Route::get('/admin', [AdminController::class, 'index']);
+Route::middleware(['auth', 'role:admin,staff'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-Route::get('/admin/customers',[CustomersController::class, 'index']);
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
 
-Route::get('/admin/products', [ProductsController::class, 'index'])->name('products.index');
-Route::get('/admin/products/create',[ProductsController::class, 'create'])->name('products.create');
-Route::post('/admin/products',[ProductsController::class, 'store'])->name('products.store');
-Route::get('/admin/products/{id}/edit',[ProductsController::class, 'edit'])->name('products.edit');
-Route::put('/admin/products/{id}',[ProductsController::class, 'update'])->name('products.update');
-Route::delete('/admin/products/{id}',[ProductsController::class, 'destroy'])->name('products.destroy');
+    // Customers (admin + staff)
+    Route::resource('customers', CustomersController::class)->names('customers');
 
-Route::get('/admin/users', [UsersController::class, 'index'])->name('users.index');
-Route::get('/admin/users/create', [UsersController::class, 'create'])->name('users.create');
-Route::post('/admin/users', [UsersController::class, 'store'])->name('users.store');
-Route::get('/admin/users/{id}/edit', [UsersController::class, 'edit'])->name('users.edit');
-Route::put('/admin/users/{id}', [UsersController::class, 'update'])->name('users.update');
-Route::delete('/admin/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+    // Products (admin + staff)
+    Route::resource('products', ProductsController::class)->names('products');
+
+    // Product categories (admin + staff) - list/create/edit with search + pagination
+    Route::resource('categories', ProductCategoryController::class)->names('categories');
+    
+    // Brands (admin + staff)
+    Route::resource('brands', BrandController::class)->names('brands');
+
+
+    // ==========================
+    // ADMIN-ONLY ROUTES
+    // Nested middleware ensures only admin can access
+    // ==========================
+    Route::middleware(['role:admin'])->group(function () {
+
+        // Users CRUD – only admin
+        Route::resource('users', UsersController::class)
+            ->names('users');
+
+    });
+
+});

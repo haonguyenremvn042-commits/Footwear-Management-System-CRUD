@@ -18,12 +18,14 @@
                 value="{{ request('search') }}"
                 class="border border-gray-300 rounded-lg px-4 py-2 w-64 focus:ring focus:ring-blue-200"
             >
+            <input type="hidden" name="category_id" value="{{ request('category_id') }}">
+            <input type="hidden" name="brand_id" value="{{ request('brand_id') }}">
             <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                 Tìm kiếm
             </button>
         </form>
 
-        <a href="{{ route('products.create') }}"
+        <a href="{{ route('admin.products.create') }}"
            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
             + Thêm sản phẩm
         </a>
@@ -39,8 +41,32 @@
                     <th class="px-4 py-3">Hình ảnh</th>
                     <th class="px-4 py-3">Tên sản phẩm</th>
                     <th class="px-4 py-3">Mã sản phẩm</th>
-                    <th class="px-4 py-3">Danh mục</th>
-                    <th class="px-4 py-3">Thương hiệu</th>
+                    <th class="px-4 py-3">
+                        Danh mục
+                        <form method="GET" class="mt-2">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="brand_id" value="{{ request('brand_id') }}">
+                            <select name="category_id" onchange="this.form.submit()" class="w-full border rounded px-2 py-1 text-sm">
+                                <option value="">Tất cả</option>
+                                @foreach($categories as $c)
+                                    <option value="{{ $c->category_id }}" {{ request('category_id') == $c->category_id ? 'selected' : '' }}>{{ $c->category_name }}</option>
+                                @endforeach
+                            </select>
+                        </form>
+                    </th>
+                    <th class="px-4 py-3">
+                        Thương hiệu
+                        <form method="GET" class="mt-2">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="category_id" value="{{ request('category_id') }}">
+                            <select name="brand_id" onchange="this.form.submit()" class="w-full border rounded px-2 py-1 text-sm">
+                                <option value="">Tất cả</option>
+                                @foreach($brands as $b)
+                                    <option value="{{ $b->brand_id }}" {{ request('brand_id') == $b->brand_id ? 'selected' : '' }}>{{ $b->brand_name }}</option>
+                                @endforeach
+                            </select>
+                        </form>
+                    </th>
                     <th class="px-4 py-3">Tồn kho</th>
                     <th class="px-4 py-3">Giá bán</th>
                     <th class="px-4 py-3">Giá nhập</th>
@@ -59,12 +85,11 @@
                     <td class="px-4 py-3">{{ $product->product_id }}</td>
 
                     {{-- Image --}}
-                    <td class="px-4 py-3">
-                        <img src="{{ asset('images/products/' . $product->image) }}"
-                             class="w-12 h-12 rounded-lg object-cover border"
-                             alt="Product Image">
+                    <td>
+                        <img src="{{ $product->mainImage
+                        ? asset('storage/' . $product->mainImage->image_path)
+                        : asset('images/no-image.png') }}" width="50">
                     </td>
-
                     {{-- Name --}}
                     <td class="px-4 py-3 font-medium">
                         {{ $product->product_name }}
@@ -103,7 +128,12 @@
 
                     {{-- Size --}}
                     <td class="px-4 py-3">
-                        {{ $product->size ?? '—' }}
+                        <!-- {{ $product->size ?? '—' }} -->
+                        @if($product->sizes->isNotEmpty())
+                            {{ $product->sizes->pluck('size_value')->join(', ') }}
+                        @else
+                            —
+                        @endif
                     </td>
 
                     {{-- Created At --}}
@@ -116,14 +146,14 @@
                         <div class="flex justify-center space-x-3">
 
                             {{-- Edit --}}
-                            <a href="{{ route('products.edit', $product->product_id) }}"
+                            <a href="{{ route('admin.products.edit', $product->product_id) }}"
                                class="px-3 py-1 bg-yellow-400 text-white text-sm rounded-lg hover:bg-yellow-500">
                                 Edit
                             </a>
 
                             {{-- Delete --}}
                             <form method="POST"
-                                  action="{{ route('products.destroy', $product->product_id) }}"
+                                  action="{{ route('admin.products.destroy', $product->product_id) }}"
                                   onsubmit="return confirm('Are you sure you want to delete this product?');">
                                 @csrf
                                 @method('DELETE')

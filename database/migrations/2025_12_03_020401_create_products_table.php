@@ -18,8 +18,8 @@ return new class extends Migration
             $table->integer('category_id');
             $table->integer('brand_id');
             $table->integer('stock')->nullable()->default(0);
-            $table->decimal('price', 12);
-            $table->decimal('import_price', 12)->nullable();
+            $table->decimal('price', 12, 2);
+            $table->decimal('import_price', 12, 2)->nullable();
             $table->string('color', 50)->nullable();
             $table->string('size', 50)->nullable();
             $table->string('image')->nullable();

@@ -29,7 +29,14 @@
 
             <div class="space-x-3">
                 <button class="px-4 py-2 rounded-xl bg-blue-500 text-white hover:bg-blue-600 transition-all">Thông báo</button>
-                <button class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">Đăng xuất</button>
+                <!-- <button class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">Đăng xuất</button> -->
+            <form action="{{ route('logout') }}" method="POST" class="inline">
+                @csrf
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">
+                    Đăng xuất
+                </button>
+            </form>
             </div>
         </div>
     </header>
@@ -46,12 +53,13 @@
                 @php
                     $menu = [
                         ['name' => 'Trang chủ', 'url' => '/admin', 'icon' => '🏠'],
-                        ['name' => 'Quản lý khách hàng', 'url' => '/admin/customers', 'icon' => '👤'],
+                        ['name' => 'Quản lý khách hàng', 'url' => '/admin/customers', 'icon' => '👥'],
                         ['name' => 'Quản lý người dùng', 'url' => '/admin/users', 'icon' => '👤'],
                         ['name' => 'Quản lý sản phẩm', 'url' => '/admin/products', 'icon' => '📦'],
                         ['name' => 'Quản lý đơn hàng', 'url' => '/admin/orders', 'icon' => '🧾'],
-                        ['name' => 'Cài đặt', 'url' => '/admin/settings', 'icon' => '⚙️'],
-                        ['name' => 'Liên hệ', 'url' => '#contact', 'icon' => '📩'],
+                        ['name' => 'Quản lý mã giảm giá', 'url' => '/admin/discounts', 'icon' => '🏷️'],
+                        ['name' => 'Quản lý danh mục', 'url' => '/admin/categories', 'icon' => '📂'],
+                        ['name' => 'Quản lý thương hiệu', 'url' => '/admin/brands', 'icon' => '📊'],
                     ];
                 @endphp
 
