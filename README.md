@@ -7,6 +7,17 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Queue + mail (project training)
+- Cấu hình: đặt `QUEUE_CONNECTION=database`, `MAIL_MAILER=log` (hoặc SMTP thật) trong `.env`, sau đó chạy `php artisan migrate` để có bảng `jobs`/`failed_jobs`.
+- Dispatch demo: route mới `POST /admin/queue-demo/mail` (cần đăng nhập admin/staff) nhận `email`, `subject?`, `message?` và đẩy `SendQueuedEmail` lên queue. Có thể dispatch thủ công trong Tinker: `SendQueuedEmail::dispatch('you@example.com','Hi','Queued message');`.
+- Worker: chạy `php artisan queue:work` (hoặc `queue:work --stop-when-empty`) trong một terminal để xử lý mail; với mailer `log`, nội dung xem ở `storage/logs/laravel.log`.
+- Thành phần chính: `app/Jobs/SendQueuedEmail.php`, `app/Mail/QueuedDemoMail.php`, view `resources/views/emails/queue-demo.blade.php`, route `routes/web.php` (queue-demo).
+
+## Sample data (seeders + factories)
+- Factories: Product, ProductCategory, Brand, Size, ProductImage, User.
+- Seeders: `ProductCategorySeeder`, `BrandSeeder`, `SizeSeeder`, `ProductSeeder`, `UserSeeder` (wired in `DatabaseSeeder`).
+- Chạy: `php artisan migrate --seed` hoặc `php artisan db:seed`. Tài khoản mẫu: `admin@example.com` / `password`, `staff@example.com` / `password`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

@@ -3,21 +3,18 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Repositories\Interfaces\UserRepositoryInterface;
-use App\Repositories\UserRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Register application services.
+     *
+     * Use for app-wide configurations,
+     * do NOT place service/repository bindings here.
      */
     public function register(): void
     {
-        $this->app->bind(
-            \App\Repositories\Interfaces\ProductRepositoryInterface::class,
-            \App\Repositories\ProductRepository::class
-        );
-         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        // No bindings here
     }
 
     /**
@@ -25,6 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // No boot logic required for now
     }
 }

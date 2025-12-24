@@ -29,7 +29,14 @@
 
             <div class="space-x-3">
                 <button class="px-4 py-2 rounded-xl bg-blue-500 text-white hover:bg-blue-600 transition-all">Thông báo</button>
-                <button class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">Đăng xuất</button>
+                <!-- <button class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">Đăng xuất</button> -->
+            <form action="{{ route('logout') }}" method="POST" class="inline">
+                @csrf
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all">
+                    Đăng xuất
+                </button>
+            </form>
             </div>
         </div>
     </header>
@@ -46,12 +53,13 @@
                 @php
                     $menu = [
                         ['name' => 'Trang chủ', 'url' => '/admin', 'icon' => '🏠'],
-                        ['name' => 'Quản lý khách hàng', 'url' => '/admin/customers', 'icon' => '👤'],
+                        ['name' => 'Quản lý khách hàng', 'url' => '/admin/customers', 'icon' => '👥'],
                         ['name' => 'Quản lý người dùng', 'url' => '/admin/users', 'icon' => '👤'],
                         ['name' => 'Quản lý sản phẩm', 'url' => '/admin/products', 'icon' => '📦'],
                         ['name' => 'Quản lý đơn hàng', 'url' => '/admin/orders', 'icon' => '🧾'],
-                        ['name' => 'Cài đặt', 'url' => '/admin/settings', 'icon' => '⚙️'],
-                        ['name' => 'Liên hệ', 'url' => '#contact', 'icon' => '📩'],
+                        ['name' => 'Quản lý mã giảm giá', 'url' => '/admin/discounts', 'icon' => '🏷️'],
+                        ['name' => 'Quản lý danh mục', 'url' => '/admin/categories', 'icon' => '📂'],
+                        ['name' => 'Quản lý thương hiệu', 'url' => '/admin/brands', 'icon' => '📊'],
                     ];
                 @endphp
 
@@ -69,6 +77,7 @@
         <!-- Main Content -->
         <main class="flex-1 p-8 fade-in">
 
+            @include('components.flash-messages')
             @yield('content')
 
             <!-- Contact Section -->
@@ -108,6 +117,39 @@
     <footer class="bg-gray-900 text-gray-300 text-center py-4 mt-0">
         © 2025 Admin Dashboard — All Rights Reserved
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Global confirm hook
+            document.querySelectorAll('form[data-confirm]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    const message = form.dataset.confirm || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+                    if (!confirm(message)) {
+                        event.preventDefault();
+                    }
+                });
+            });
+
+            // Prevent double-submit for forms marked with data-single-submit
+            document.querySelectorAll('form[data-single-submit]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    if (form.dataset.submitted === 'true') {
+                        event.preventDefault();
+                        return;
+                    }
+                    form.dataset.submitted = 'true';
+
+                    form.querySelectorAll('button[type="submit"]').forEach((btn) => {
+                        btn.disabled = true;
+                        if (!btn.dataset.originalText) {
+                            btn.dataset.originalText = btn.innerHTML;
+                        }
+                        btn.innerHTML = 'Đang xử lý...';
+                    });
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>
