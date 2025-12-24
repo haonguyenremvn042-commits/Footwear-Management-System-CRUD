@@ -66,7 +66,11 @@ class AuthService implements AuthServiceInterface
     /**
      * Log the current authenticated user out.
      *
-     * @return array Standardized logout response.
+     * @return array {
+     *      suscess: bool,
+     *      message: string
+     *      data: ?array
+     * }
      */
     public function logout(): array
     {
@@ -95,7 +99,11 @@ class AuthService implements AuthServiceInterface
      * @param string $message Descriptive response message.
      * @param array|null $data Extra data payload.
      *
-     * @return array Structured result.
+     * @return array {
+     *      success: bool,
+     *      message: string,
+     *      data: ?array
+     * }
      */
     protected function response(bool $success, string $message, array $data = null): array
     {

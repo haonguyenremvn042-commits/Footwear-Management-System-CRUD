@@ -3,7 +3,7 @@
 namespace App\Services\User;
 
 use App\Models\User;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Interface UserServiceInterface
@@ -23,10 +23,10 @@ interface UserServiceInterface
     /**
      * Find a user by their ID.
      *
-     * @param int|string $id  The user ID.
+     * @param int|string $userId  The user ID.
      * @return User|null
      */
-    public function findById(int|string $id): ?User;
+    public function findById(int|string $userId): ?User;
 
     /**
      * Create a new user.
@@ -39,17 +39,17 @@ interface UserServiceInterface
     /**
      * Update an existing user.
      *
-     * @param int|string $id  The user ID.
+     * @param int|string $userId  The user ID.
      * @param array $data      Updated user data.
      * @return User|null
      */
-    public function update(int|string $id, array $data): ?User;
+    public function update(int|string $userId, array $data): ?User;
 
     /**
      * Delete a user by ID.
      *
-     * @param int|string $id  The user ID.
+     * @param int|string $userId  The user ID.
      * @return bool
      */
-    public function delete(int|string $id): bool;
+    public function delete(int|string $userId): bool;
 }

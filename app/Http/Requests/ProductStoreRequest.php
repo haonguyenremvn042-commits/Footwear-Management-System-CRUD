@@ -33,8 +33,8 @@ class ProductStoreRequest extends FormRequest
             // Product name is required and must not exceed 255 characters.
             'product_name'  => 'required|string|max:255',
 
-            // SKU is required and limited to 50 characters.
-            'sku'           => 'required|string|max:50',
+            // SKU is required, unique, and limited to 50 characters.
+            'sku'           => 'required|string|max:50|unique:products,sku',
 
             // Category is required and must be a valid integer ID.
             'category_id'   => 'required|integer',

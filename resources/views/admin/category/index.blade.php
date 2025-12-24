@@ -74,7 +74,7 @@
 
                                 {{-- Delete Button --}}
                                 <form method="POST" action="{{ route('admin.categories.destroy', $category->category_id) }}"
-                                      onsubmit="return confirm('Bạn chắc chắn muốn xóa danh mục này?');">
+                                      data-confirm="Bạn chắc chắn muốn xóa danh mục này?">
 
                                     @csrf
                                     @method('DELETE')

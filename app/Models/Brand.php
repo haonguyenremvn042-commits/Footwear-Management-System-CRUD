@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * Brand Model
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Brand extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -36,6 +39,8 @@ class Brand extends Model
     protected $fillable = [
         'brand_name',
         'description',
+        'slug',
+        'status',
     ];
 
     /**

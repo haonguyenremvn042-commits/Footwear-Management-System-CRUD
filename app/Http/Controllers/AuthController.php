@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Auth\AuthServiceInterface;
 use Illuminate\Http\Request;
+use App\Http\Requests\LoginRequest;
 
 class AuthController extends Controller
 {
@@ -37,13 +38,8 @@ class AuthController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException If credentials validation fails.
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        // Validate input
-        $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|min:3',
-        ]);
 
         // Call service
         $response = $this->authService->login($request->only('email', 'password'));

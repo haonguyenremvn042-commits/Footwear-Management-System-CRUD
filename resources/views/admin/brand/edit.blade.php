@@ -26,7 +26,8 @@
     {{-- Form --}}
     <form action="{{ route('admin.brands.update', $brand->brand_id) }}" 
           method="POST" 
-          class="bg-white p-6 rounded-xl shadow-lg space-y-6 transition-all duration-300 hover:shadow-xl">
+          class="bg-white p-6 rounded-xl shadow-lg space-y-6 transition-all duration-300 hover:shadow-xl"
+          data-single-submit="true">
 
         @csrf
         @method('PUT')

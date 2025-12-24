@@ -15,8 +15,8 @@ class CustomersController extends Controller
 
     /**
      * Inject CustomerServiceInterface to handle business logic.
-     *
-     * @param CustomerServiceInterface $customerService
+     * @param CustomerServiceInterface $customerService Service for customer operations.
+     * @return void
      */
     public function __construct(CustomerServiceInterface $customerService)
     {
@@ -25,21 +25,21 @@ class CustomersController extends Controller
 
     /**
      * Display a listing of customers with optional search and pagination.
-     *
-     * @param Request $request
-     * @return View
+     * @param Request $request The HTTP request containing query parameters.
+     * @return View The view displaying the list of customers.
      */
     public function index(Request $request): View
     {
         // Optional search keyword
         $search = $request->input('search', null);
-        // Optional gender filter (male|female|other)
+
+        // Optional gender filter
         $gender = $request->input('gender', null);
 
-        // Pagination size (default: 10 items per page)
+        // Pagination size
         $perPage = (int) $request->input('per_page', 10);
 
-        // Retrieve paginated customers from service with optional gender filter
+        // Retrieve paginated customers from service
         $customers = $this->customerService->getAll($search, $perPage, $gender);
 
         return view('admin.customer.index', [
@@ -50,24 +50,21 @@ class CustomersController extends Controller
 
     /**
      * Show the form for creating a new customer.
-     *
-     * @return View
+     * @param Request $request The HTTP request object.
+     * @return View The view displaying the customer creation form.
      */
     public function create(): View
     {
-        // Only returns empty form view, no extra data needed
-        return view('admin.customer.create', []);
+        return view('admin.customer.create');
     }
 
     /**
-     * Store a newly created customer using validated request data.
-     *
-     * @param StoreCustomerRequest $request
-     * @return RedirectResponse
+     * Store a newly created customer.
+     * @param StoreCustomerRequest $request The validated request for storing a customer.
+     * @return RedirectResponse Redirects to the customer index with a success message.
      */
     public function store(StoreCustomerRequest $request): RedirectResponse
     {
-        // Validation handled by StoreCustomerRequest
         $this->customerService->create($request->validated());
 
         return redirect()
@@ -77,13 +74,11 @@ class CustomersController extends Controller
 
     /**
      * Display a specific customer by ID.
-     *
-     * @param int $id
-     * @return View
+     * @param int $id The ID of the customer to display.
+     * @return View The view displaying the specific customer.
      */
     public function show(int $id): View
     {
-        // Fetch customer from service
         $customer = $this->customerService->findById($id);
 
         return view('admin.customer.show', ['customer' => $customer]);
@@ -91,13 +86,11 @@ class CustomersController extends Controller
 
     /**
      * Show the form for editing a customer.
-     *
-     * @param int $id
-     * @return View
+     * @param int $id The ID of the customer to edit.
+     * @return View The view displaying the customer edit form.
      */
     public function edit(int $id): View
     {
-        // Retrieve the customer for editing
         $customer = $this->customerService->findById($id);
 
         return view('admin.customer.edit', ['customer' => $customer]);
@@ -105,14 +98,12 @@ class CustomersController extends Controller
 
     /**
      * Update a customer with validated request data.
-     *
-     * @param UpdateCustomerRequest $request
-     * @param int $id
-     * @return RedirectResponse
+     * @param UpdateCustomerRequest $request The validated request for updating a customer.
+     * @param int $id The ID of the customer to update.
+     * @return RedirectResponse Redirects to the customer index with a success message.
      */
     public function update(UpdateCustomerRequest $request, int $id): RedirectResponse
     {
-        // Validation handled by UpdateCustomerRequest
         $this->customerService->update($id, $request->validated());
 
         return redirect()
@@ -122,17 +113,15 @@ class CustomersController extends Controller
 
     /**
      * Delete a customer.
-     *
-     * @param int $id
-     * @return RedirectResponse
+     * @param int $id The ID of the customer to delete.
+     * @return RedirectResponse Redirects to the customer index with a success message.
      */
     public function destroy(int $id): RedirectResponse
     {
-        // Perform deletion via service
         $this->customerService->delete($id);
 
         return redirect()
-            ->route('customers.index')
+            ->route('admin.customers.index')
             ->with('success', 'Customer deleted!');
     }
 }

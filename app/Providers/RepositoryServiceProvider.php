@@ -3,72 +3,100 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Repositories\Interfaces\BrandRepositoryInterface;
-use App\Repositories\Interfaces\CustomerRepositoryInterface;
-use App\Repositories\Eloquent\BrandRepository;
-use App\Repositories\Eloquent\UserRepository;
+
+// User
 use App\Repositories\Interfaces\UserRepositoryInterface;
-use App\Repositories\Eloquent\CustomerRepository;
-use App\Services\Auth\AuthServiceInterface;
-use App\Services\Auth\AuthService;
+use App\Repositories\Eloquent\UserRepository;
+use App\Services\User\UserServiceInterface;
+use App\Services\User\UserService;
+
+// Product
+use App\Repositories\Interfaces\ProductRepositoryInterface;
+use App\Repositories\Eloquent\ProductRepository;
+use App\Services\Product\ProductServiceInterface;
+use App\Services\Product\ProductService;
+
+// Product Image
+use App\Repositories\Interfaces\ProductImageRepositoryInterface;
+use App\Repositories\Eloquent\ProductImageRepository;
+
+// Size
+use App\Repositories\Interfaces\SizeRepositoryInterface;
+use App\Repositories\Eloquent\SizeRepository;
+
+// Product Category
+use App\Repositories\Interfaces\ProductCategoryRepositoryInterface;
+use App\Repositories\Eloquent\ProductCategoryRepository;
+use App\Services\ProductCategories\ProductCategoryServiceInterface;
+use App\Services\ProductCategories\ProductCategoryService;
+
+// Brand
+use App\Repositories\Interfaces\BrandRepositoryInterface;
+use App\Repositories\Eloquent\BrandRepository;
 use App\Services\Brand\BrandServiceInterface;
 use App\Services\Brand\BrandService;
+
+// Customer
+use App\Repositories\Interfaces\CustomerRepositoryInterface;
+use App\Repositories\Eloquent\CustomerRepository;
+use App\Services\Customer\CustomerServiceInterface;
+use App\Services\Customer\CustomerService;
+
+// Order
+use App\Repositories\Interfaces\OrderRepositoryInterface;
+use App\Repositories\Eloquent\OrderRepository;
+use App\Services\Order\OrderServiceInterface;
+use App\Services\Order\OrderService;
+
+// Auth
+use App\Services\Auth\AuthServiceInterface;
+use App\Services\Auth\AuthService;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
     /**
-     * Register application bindings.
-     *
-     * This method is responsible for binding interfaces to their
-     * concrete implementations inside the Laravel service container.
-     * These bindings allow dependency injection to automatically
-     * resolve the required classes throughout the application.
+     * Register all Repository and Service
+     * bindings in the IoC container.
      */
     public function register(): void
     {
-        /**
-         * Repository Bindings
-         * Map repository interfaces to their Eloquent implementations.
-         */
-        $this->app->bind(
-            BrandRepositoryInterface::class,
-            BrandRepository::class
-        );
+        // User
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(UserServiceInterface::class, UserService::class);
 
-        $this->app->bind(
-            CustomerRepositoryInterface::class,
-            CustomerRepository::class
-        );
+        // Product
+        $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
+        $this->app->bind(ProductServiceInterface::class, ProductService::class);
+        $this->app->bind(ProductImageRepositoryInterface::class, ProductImageRepository::class);
 
-        $this->app->bind(
-            UserRepositoryInterface::class,
-            UserRepository::class
-        );
+        // Size
+        $this->app->bind(SizeRepositoryInterface::class, SizeRepository::class);
 
-        /**
-         * Service Bindings
-         * Map service interfaces to concrete service classes.
-         */
-        $this->app->bind(
-            AuthServiceInterface::class,
-            AuthService::class
-        );
+        // Product Category
+        $this->app->bind(ProductCategoryRepositoryInterface::class, ProductCategoryRepository::class);
+        $this->app->bind(ProductCategoryServiceInterface::class, ProductCategoryService::class);
 
-        $this->app->bind(
-            BrandServiceInterface::class,
-            BrandService::class
-        );
+        // Brand
+        $this->app->bind(BrandRepositoryInterface::class, BrandRepository::class);
+        $this->app->bind(BrandServiceInterface::class, BrandService::class);
+
+        // Customer
+        $this->app->bind(CustomerRepositoryInterface::class, CustomerRepository::class);
+        $this->app->bind(CustomerServiceInterface::class, CustomerService::class);
+
+        // Order
+        $this->app->bind(OrderRepositoryInterface::class, OrderRepository::class);
+        $this->app->bind(OrderServiceInterface::class, OrderService::class);
+
+        // Auth
+        $this->app->bind(AuthServiceInterface::class, AuthService::class);
     }
 
     /**
      * Bootstrap services.
-     *
-     * This method is executed after all services have been registered.
-     * Use this area for actions such as event listeners, observers,
-     * or additional bootstrapping required by your application.
      */
     public function boot(): void
     {
-        // No boot logic required for now.
+        // No boot logic required for now
     }
 }

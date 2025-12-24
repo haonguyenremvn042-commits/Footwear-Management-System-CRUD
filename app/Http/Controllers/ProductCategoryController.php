@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\ProductCategories\ProductCategoryServiceInterface;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
 
 class ProductCategoryController extends Controller
 {
@@ -26,50 +31,44 @@ class ProductCategoryController extends Controller
     /**
      * Display a listing of product categories.
      *
-    * Returns paginated categories for web or JSON for API.
-    *
-    * @return mixed
+     * Returns paginated categories for web or JSON for API.
+     *
+     * @return \Illuminate\View\View|\Illuminate\Http\JsonResponse
      */
-    public function index()
+    public function index(\App\Http\Requests\CategoryIndexRequest $request)
     {
         // Web: support search + pagination; API: return json
-        request()->validate([
-            'search' => 'nullable|string',
-            'per_page' => 'nullable|integer|min:1'
-        ]);
+        $validated = $request->validated();
 
-        $search = request()->query('search', null);
-        $perPage = (int) request()->query('per_page', 10);
+        $searchQuery = $validated['search'] ?? null;
+        $perPage = (int) ($validated['per_page'] ?? 10);
 
-        $categories = $this->service->paginate(['search' => $search], $perPage);
+        $paginatedCategories = $this->service->paginate(['search' => $searchQuery], $perPage);
 
         if (request()->wantsJson()) {
-            return response()->json($categories);
+            return response()->json($paginatedCategories);
         }
 
-        return view('admin.category.index', ['categories' => $categories, 'search' => $search]);
+        return view('admin.category.index', ['categories' => $paginatedCategories, 'search' => $searchQuery]);
     }
 
     /**
      * Store a newly created product category.
      *
-    * Validates request data and delegates creation logic to the service layer.
-    * Returns JSON for API requests or redirects for web requests.
-    *
-    * @param Request $request
-    * @return mixed
+     * Validates request data and delegates creation logic to the service layer.
+     * Returns JSON for API requests or redirects for web requests.
+     *
+     * @param StoreCategoryRequest $request
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request): JsonResponse | RedirectResponse
     {
-        $data = $request->validate([
-            'category_name' => 'required|string|max:45',
-            'description'   => 'nullable|string|max:255'
-        ]);
+        $categoryData = $request->validated();
 
-        $category = $this->service->store($data);
+        $createdCategory = $this->service->store($categoryData);
 
         if ($request->wantsJson()) {
-            return response()->json($category);
+            return response()->json($createdCategory);
         }
 
         return redirect()->route('admin.categories.index')->with('success', 'Category created');
@@ -78,14 +77,14 @@ class ProductCategoryController extends Controller
     /**
      * Display the specified product category.
      *
-    * If not found, returns a 404 JSON response when requested.
-    *
-    * @param string $id
-    * @return mixed
+     * If not found, returns a 404 JSON response when requested.
+     *
+     * @param string $categoryId The product category ID
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show(string $id)
+    public function show(string $categoryId): JsonResponse
     {
-        $category = $this->service->find($id);
+        $category = $this->service->find($categoryId);
 
         if (!$category) {
             return response()->json(['message' => 'Not found'], 404);
@@ -97,24 +96,31 @@ class ProductCategoryController extends Controller
     /**
      * Update the specified product category.
      *
-    * Validates incoming request data and forwards it to the service layer for updating.
-    * Returns JSON for API requests or redirects for web requests.
-    *
-    * @param Request $request
-    * @param string $id
-    * @return mixed
+     * Validates incoming request data and forwards it to the service layer for updating.
+     * Returns JSON for API requests or redirects for web requests.
+     *
+     * @param UpdateCategoryRequest $request
+     * @param string $categoryId The product category ID
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateCategoryRequest $request, string $categoryId): JsonResponse | RedirectResponse
     {
-        $data = $request->validate([
-            'category_name' => 'required|string|max:45',
-            'description'   => 'nullable|string|max:255'
-        ]);
+        $categoryData = $request->validated();
 
-        $updated = $this->service->update($id, $data);
+        $updatedCategory = $this->service->update($categoryId, $categoryData);
+
+        if (!$updatedCategory) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Not found'], 404);
+            }
+
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('error', 'Category not found');
+        }
 
         if ($request->wantsJson()) {
-            return response()->json($updated);
+            return response()->json($updatedCategory);
         }
 
         return redirect()->route('admin.categories.index')->with('success', 'Category updated');
@@ -123,40 +129,54 @@ class ProductCategoryController extends Controller
     /**
      * Remove the specified product category.
      *
-    * Returns a success flag indicating whether the deletion was successful.
-    * Responds with JSON for API consumers or redirects for web UI.
-    *
-    * @param string $id
-    * @return mixed
+     * Returns a success flag indicating whether the deletion was successful.
+     * Responds with JSON for API consumers or redirects for web UI.
+     *
+     * @param string $categoryId The product category ID
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
-    public function destroy(string $id)
+    public function destroy(string $categoryId): JsonResponse|RedirectResponse
     {
-        $deleted = $this->service->delete($id);
+        $isDeleted = $this->service->delete($categoryId);
 
         if (request()->wantsJson()) {
-            return response()->json(['success' => $deleted]);
+            $status = $isDeleted ? 200 : 404;
+            return response()->json(['success' => $isDeleted], $status);
         }
 
-        return redirect()->route('admin.categories.index')->with('success', $deleted ? 'Category deleted' : 'Category not found');
+        $message = $isDeleted ? 'Category deleted' : 'Category not found';
+
+        $flashKey = $isDeleted ? 'success' : 'error';
+
+        return redirect()
+            ->route('admin.categories.index')
+            ->with($flashKey, $message);
     }
 
     /**
      * Show the form to create a new category (web).
+     *
+     * @return \Illuminate\View\View
      */
-    public function create()
+    public function create():View
     {
         return view('admin.category.create');
     }
 
     /**
      * Show the form to edit an existing category (web).
+     *
+     * @param string $categoryId The product category ID
+     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      */
-    public function edit(string $id)
+    public function edit(string $categoryId): View|RedirectResponse
     {
-        $category = $this->service->find($id);
+        $category = $this->service->find($categoryId);
 
         if (!$category) {
-            abort(404);
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('error', 'Category not found');
         }
 
         return view('admin.category.edit', ['category' => $category]);

@@ -21,7 +21,7 @@ interface UserRepositoryInterface
      * @param int|string $id User ID
      * @return User|null Returns null if the user does not exist
      */
-    public function findById(int|string $id): ?User;
+    public function findById(int|string $userId): ?User;
 
     /**
      * Create a new user record.
@@ -38,15 +38,15 @@ interface UserRepositoryInterface
      * @param array $data Updated user data
      * @return User|null Returns null if the user does not exist
      */
-    public function update(int|string $id, array $data): ?User;
+    public function update(int|string $userId, array $data): ?User;
 
     /**
      * Delete a user by ID.
      *
-     * @param int|string $id User ID
+     * @param int|string $userId  User ID
      * @return bool True if the record was deleted successfully, otherwise false
      */
-    public function delete(int|string $id): bool;
+    public function delete(int|string $userId): bool;
 
     /**
      * Find a user by email address.

@@ -3,7 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Services\Order\OrderServiceInterface;
+use App\Models\Product;
+use App\Models\Discount;
+use App\Models\Size;
 use Illuminate\Http\Request;
+use App\Http\Requests\UpdateOrderRequest;
+use App\Http\Requests\StoreOrderRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Throwable;
 
 class OrderController extends Controller
 {
@@ -28,90 +36,113 @@ class OrderController extends Controller
      * Display list of orders.
      *
      * @param Request $request
-     * @return \Illuminate\View\View
+     * @return View
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $orders = $this->orderService->getAllOrders($request->search, 10);
-        return view('admin.orders.index', compact('orders'));
+        $searchKeyword = $request->input('keyword');
+
+        $paginatedOrders = $this->orderService->getAllOrders($searchKeyword, 10);
+
+        return view('admin.order.index', ['orders' => $paginatedOrders]);
     }
 
     /**
      * Show form for creating a new order.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
-        return view('admin.orders.create');
+        $allProducts = Product::all();
+        $availableDiscounts = Discount::all();
+        $availableSizes = Size::all();
+
+        return view('admin.order.create', [
+            'products' => $allProducts,
+            'discounts' => $availableDiscounts,
+            'sizes' => $availableSizes,
+        ]);
     }
 
     /**
      * Store a newly created order in the database.
      *
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param StoreOrderRequest $request
+     * @return RedirectResponse
      */
-    public function store(Request $request)
+    public function store(StoreOrderRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'customer_name' => 'required|string|max:100',
-            'customer_phone' => 'nullable|string|max:20',
-            'customer_address' => 'nullable|string|max:255',
-            'status' => 'in:pending,paid,shipping,completed,cancelled',
-            'total_amount' => 'required|numeric|min:0',
-            'payment_method' => 'in:cod,bank,momo,credit',
-        ]);
+        try {
+            $this->orderService->createOrder($request->validated());
+        } catch (Throwable $th) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['order' => $th->getMessage()])
+                ->with('error', 'Không thể tạo đơn hàng. Vui lòng thử lại.');
+        }
 
-        $this->orderService->createOrder($data);
-
-        return redirect()->route('orders.index')->with('success', 'Order created successfully');
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', 'Order created successfully');
     }
 
     /**
      * Show edit form for an existing order.
      *
-     * @param int $id
-     * @return \Illuminate\View\View
+     * @param int $orderId
+     * @return View
      */
-    public function edit($id)
+    public function edit(int $orderId): View
     {
-        $order = $this->orderService->getOrder($id);
-        return view('admin.orders.edit', compact('order'));
+        $editingOrder = $this->orderService->getOrder($orderId);
+        $allProducts = Product::all();
+        $availableDiscounts = Discount::all();
+        $availableSizes = Size::all();
+
+        return view('admin.order.edit', [
+            'order' => $editingOrder,
+            'products' => $allProducts,
+            'discounts' => $availableDiscounts,
+            'sizes' => $availableSizes,
+        ]);
     }
 
     /**
      * Update an existing order record.
      *
-     * @param Request $request
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param UpdateOrderRequest $request
+     * @param int $orderId
+     * @return RedirectResponse
      */
-    public function update(Request $request, $id)
+    public function update(UpdateOrderRequest $request, int $orderId): RedirectResponse
     {
-        $data = $request->validate([
-            'customer_name' => 'required|string|max:100',
-            'customer_phone' => 'nullable|string|max:20',
-            'customer_address' => 'nullable|string|max:255',
-            'status' => 'in:pending,paid,shipping,completed,cancelled',
-            'total_amount' => 'required|numeric|min:0',
-            'payment_method' => 'in:cod,bank,momo,credit',
-        ]);
+        try {
+            $this->orderService->updateOrder($orderId, $request->validated());
+        } catch (Throwable $th) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['order' => $th->getMessage()])
+                ->with('error', 'Không thể cập nhật đơn hàng. Vui lòng kiểm tra lại.');
+        }
 
-        $this->orderService->updateOrder($id, $data);
-
-        return redirect()->route('orders.index')->with('success', 'Order updated');
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', 'Order updated');
     }
 
     /**
      * Delete an order from storage.
      *
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param int $orderId
+     * @return RedirectResponse
      */
-    public function destroy($id)
+    public function destroy(int $orderId): RedirectResponse
     {
-        $this->orderService->deleteOrder($id);
+        $this->orderService->deleteOrder($orderId);
+
         return back()->with('success', 'Order deleted');
     }
 }

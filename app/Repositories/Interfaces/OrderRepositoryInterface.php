@@ -2,47 +2,50 @@
 
 namespace App\Repositories\Interfaces;
 
+use App\Models\Order;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface OrderRepositoryInterface
 {
     /**
      * Get all orders with optional search and pagination.
      *
-     * @param string|null $search
+     * @param string|null $searchKeyword
      * @param int $perPage
-     * @return mixed
+     * @return LengthAwarePaginator
      */
-    public function getAll(?string $search = null, int $perPage = 10);
+    public function getAll(?string $searchKeyword = null, int $perPage = 10): LengthAwarePaginator;
 
     /**
      * Find an order by its ID.
      *
-     * @param int $id
-     * @return mixed
+     * @param int $orderId
+     * @return Order|null
      */
-    public function findById(int $id);
+    public function findById(int $orderId): ?Order;
 
     /**
      * Create a new order.
      *
-     * @param array $data
-     * @return mixed
+     * @param array $orderData
+     * @return Order
      */
-    public function create(array $data);
+    public function create(array $orderData): Order;
 
     /**
      * Update an existing order.
      *
-     * @param int $id
-     * @param array $data
-     * @return mixed
+     * @param int $orderId
+     * @param array $orderData
+     * @return Order
      */
-    public function update(int $id, array $data);
+    public function update(int $orderId, array $orderData): Order;
 
     /**
      * Delete an order by ID.
      *
-     * @param int $id
+     * @param int $orderId
      * @return bool
      */
-    public function delete(int $id);
+    public function delete(int $orderId): bool;
 }

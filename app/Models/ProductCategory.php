@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * ProductCategory Model
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ProductCategory extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -43,4 +46,3 @@ class ProductCategory extends Model
         'description'
     ];
 }
-

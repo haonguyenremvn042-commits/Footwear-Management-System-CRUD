@@ -3,109 +3,146 @@
 @section('content')
 
 <div class="p-6">
+
+    {{-- ===================== --}}
     {{-- Page Title --}}
+    {{-- ===================== --}}
     <h1 class="text-3xl font-bold mb-4">Người dùng</h1>
 
-    {{-- Search + Add --}}
+    {{-- ===================== --}}
+    {{-- Search and Create --}}
+    {{-- ===================== --}}
     <div class="flex justify-between items-center mb-4">
 
-
+        {{-- Search form --}}
         <form class="flex items-center space-x-2" method="GET">
+
             <input
                 type="text"
                 name="keyword"
-                placeholder="Tìm kiếm theo tên..."
+                placeholder="Search by name..."
                 value="{{ request('keyword') }}"
                 class="border border-gray-300 rounded-lg px-4 py-2 w-64 focus:ring focus:ring-blue-200"
             >
-            <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Tìm kiếm
-            </button>
+
+            {{-- Blade button component --}}
+            <x-button class="bg-blue-600 hover:bg-blue-700">
+                Search
+            </x-button>
+
         </form>
 
-        <a href="{{ route('admin.users.create') }}"
-           class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-            + Thêm người dùng
+        {{-- Create new user --}}
+        <a href="{{ route('admin.users.create') }}">
+            <x-button class="bg-green-600 hover:bg-green-700">
+                + Add User
+            </x-button>
         </a>
     </div>
 
-    <!-- Table Wrapper -->
+    {{-- ===================== --}}
+    {{-- Display search keyword --}}
+    {{-- ===================== --}}
+    @if (request('keyword'))
+        <p class="text-sm text-gray-500 mb-3">
+            Search results for:
+            <strong>"{{ request('keyword') }}"</strong>
+        </p>
+    @endif
+
+    {{-- ===================== --}}
+    {{-- Users Table --}}
+    {{-- ===================== --}}
     <div class="bg-white shadow-md rounded-lg overflow-hidden">
 
         <table class="w-full text-left">
+
             <thead class="bg-gray-100 border-b">
                 <tr>
-                    <!-- <th class="px-4 py-3 w-16">ID</th> -->
-                    <th class="px-4 py-3">Tên</th>
+                    <th class="px-4 py-3">Name</th>
                     <th class="px-4 py-3">Email</th>
                     <th class="px-4 py-3 w-32">
+
+                        {{-- Role filter --}}
                         <form method="GET" id="role-filter-form">
-                            <select name="role" class="border border-gray-300 rounded-lg px-2 py-1 text-sm" onchange="document.getElementById('role-filter-form').submit()">
-                                <option value="">Chức vụ</option>
+                            <select
+                                name="role"
+                                class="border border-gray-300 rounded-lg px-2 py-1 text-sm"
+                                onchange="document.getElementById('role-filter-form').submit()"
+                            >
+                                <option value="">Role</option>
+
                                 @foreach ($roles as $roleOption)
-                                    <option value="{{ $roleOption }}" {{ $selectedRole == $roleOption ? 'selected' : '' }}>
+                                    <option
+                                        value="{{ $roleOption }}"
+                                        {{ $selectedRole == $roleOption ? 'selected' : '' }}
+                                    >
                                         {{ ucfirst($roleOption) }}
                                     </option>
                                 @endforeach
                             </select>
+
+                            {{-- Preserve keyword when filtering --}}
                             <input type="hidden" name="keyword" value="{{ request('keyword') }}">
                         </form>
+
                     </th>
-                    <th class="px-4 py-3 w-48">Ngày tạo</th>
-                    <th class="px-4 py-3 text-center w-28">Hành động</th>
+                    <th class="px-4 py-3 w-48">Created At</th>
+                    <th class="px-4 py-3 text-center w-28">Actions</th>
                 </tr>
             </thead>
 
             <tbody>
-                @forelse ($users as $user)
-                    <tr class="border-b hover:bg-gray-50 transition">
 
-                        <!-- <td class="px-4 py-3">{{ $user->id }}</td> -->
+                {{-- @forelse handles both loop and empty state --}}
+                @forelse ($users as $user)
+
+                    <tr class="border-b hover:bg-gray-50 transition">
 
                         <td class="px-4 py-3 font-medium">
                             {{ $user->name }}
                         </td>
 
-                        <td class="px-4 py-3">{{ $user->email }}</td>
-
                         <td class="px-4 py-3">
-                            @php
-                                $color = match($user->role) {
-                                    'admin' => 'bg-red-500',
-                                    'staff' => 'bg-yellow-500',
-                                    default => 'bg-gray-500'
-                                };
-                            @endphp
-
-                            <span class="text-white px-2 py-1 rounded text-sm {{ $color }}">
-                                {{ ucfirst($user->role) }}
-                            </span>
+                            {{ $user->email }}
                         </td>
 
                         <td class="px-4 py-3">
-                            {{ $user->created_at ? $user->created_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') : '-' }}
+                            {{-- Include role badge partial --}}
+                            @include('admin.user.partials.role-badge', [
+                                'role' => $user->role
+                            ])
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ $user->created_at
+                                ? $user->created_at->format('d/m/Y H:i')
+                                : '-' }}
                         </td>
 
                         <td class="px-4 py-3 text-center">
 
                             <div class="flex justify-center space-x-2">
 
-                                <!-- Edit -->
-                                <a href="{{ route('admin.users.edit', $user->id) }}"
-                                   class="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500 transition text-sm">
-                                    Edit
+                                {{-- Edit action --}}
+                                <a href="{{ route('admin.users.edit', $user->id) }}">
+                                    <x-button class="bg-yellow-400 hover:bg-yellow-500 text-sm">
+                                        Edit
+                                    </x-button>
                                 </a>
 
-                                <!-- Delete -->
-                                <form action="{{ route('admin.users.destroy', $user->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Delete this user?')">
+                                {{-- Delete action --}}
+                                <form
+                                    action="{{ route('admin.users.destroy', $user->id) }}"
+                                    method="POST"
+                                    data-confirm="Delete this user?"
+                                >
                                     @csrf
                                     @method('DELETE')
 
-                                    <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm">
+                                    <x-button class="bg-red-500 hover:bg-red-600 text-sm">
                                         Delete
-                                    </button>
+                                    </x-button>
                                 </form>
 
                             </div>
@@ -113,20 +150,24 @@
                         </td>
 
                     </tr>
+
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center py-6 text-gray-500">
-                            No users found.
-                        </td>
-                    </tr>
+                    {{-- Reusable empty state --}}
+                    @include('components.empty-state', [
+                        'colspan' => 5,
+                        'message' => 'No users found.'
+                    ])
                 @endforelse
+
             </tbody>
 
         </table>
 
     </div>
 
+    {{-- ===================== --}}
     {{-- Pagination --}}
+    {{-- ===================== --}}
     <div class="mt-4 flex justify-center">
         {{ $users->links('vendor.pagination.numbers') }}
     </div>

@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers;
 
+// use App\Http\Requests\CreateUserRequest;
 use Illuminate\Http\Request;
 use App\Services\User\UserServiceInterface;
+use App\Http\Requests\UpdateUserRequest;
+use App\Http\Requests\CreateUserRequest;
+use App\Models\User;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class UsersController extends Controller
 {
@@ -24,36 +30,37 @@ class UsersController extends Controller
     }
 
     /**
-     * Display a listing of users.
+     * Display a listing of the resource.
      *
-     * Retrieves the search keyword from the request and fetches
-     * a filtered list of users through the service layer.
+     * Retrieves a filtered or full list of records based on
+     * request parameters such as keyword or category.
      *
-     * @param Request $request
-     * @return \Illuminate\View\View
+     * @param  Request  $request  The incoming HTTP request containing filter data.
+     * @return \Illuminate\View\View  The view displaying the list of resources.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $search = $request->keyword;
-        $role = $request->role;
-        $users = $this->userService->getAll($search, $role);
+        $searchKeyword = $request->keyword;
+        $selectedRole = $request->role;
 
-        // Lấy danh sách role duy nhất để filter
-        $roles = \App\Models\User::query()->select('role')->distinct()->pluck('role')->filter()->toArray();
+        $paginatedUsers = $this->userService->getAll($searchKeyword, $selectedRole);
+
+        // Get distinct roles for filter dropdown
+        $availableRoles = User::query()->select('role')->distinct()->pluck('role')->filter()->toArray();
 
         return view('admin.user.index', [
-            'users' => $users,
-            'roles' => $roles,
-            'selectedRole' => $role,
+            'roles'         => $availableRoles,
+            'users'         => $paginatedUsers,
+            'selectedRole'  => $selectedRole,
         ]);
     }
 
     /**
      * Show the form for creating a new user.
      *
-     * @return \Illuminate\View\View
+     * @return \Illuminate\View\View the view containing the creation form
      */
-    public function create()
+    public function create(): View
     {
         return view('admin.user.create');
     }
@@ -64,19 +71,12 @@ class UsersController extends Controller
      * Validates the incoming request data, then delegates the
      * user creation logic to the service layer.
      *
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param CreateUserRequest $request
+     * @return \Illuminate\Http\RedirectResponse Redirects to the user list with a success message.
      */
-    public function store(Request $request)
+    public function store(CreateUserRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users',
-            'password' => 'required|min:6',
-            'role'     => 'required',
-        ]);
-
-        $this->userService->create($request->all());
+        $this->userService->create($request->validated());
 
         return redirect()->route('admin.users.index')
                          ->with('success', 'User created!');
@@ -87,14 +87,14 @@ class UsersController extends Controller
      *
      * Fetches the user by ID through the service layer.
      *
-     * @param int $id
-     * @return \Illuminate\View\View
+     * @param int $userId
+     * @return \Illuminate\View\View the view containing the edit form populated with user data.
      */
-    public function edit($id)
+    public function edit(int $userId): View
     {
-        $user = $this->userService->findById($id);
+        $editingUser = $this->userService->findById($userId);
 
-        return view('admin.user.edit', ['user' => $user]);
+        return view('admin.user.edit', ['user' => $editingUser]);
     }
 
     /**
@@ -103,19 +103,13 @@ class UsersController extends Controller
      * Validates the request and delegates update logic to the service layer.
      * Ensures the email is unique except for the current user.
      *
-     * @param Request $request
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param UpdateUserRequest $request
+     * @param int $userId
+     * @return \Illuminate\Http\RedirectResponse Redirects to the user list with a success message.
      */
-    public function update(Request $request, $id)
+    public function update(UpdateUserRequest $request, int $userId): RedirectResponse
     {
-        $request->validate([
-            'name'  => 'required',
-            'email' => "required|email|unique:users,email,$id",
-            'role'  => 'required',
-        ]);
-
-        $this->userService->update($id, $request->all());
+        $this->userService->update($userId, $request->validated());
 
         return redirect()->route('admin.users.index')
                          ->with('success', 'User updated!');
@@ -126,12 +120,12 @@ class UsersController extends Controller
      *
      * Delegates the deletion logic to the service layer.
      *
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param int $userId
+     * @return \Illuminate\Http\RedirectResponse Redirects back to the user list with a success message.
      */
-    public function destroy($id)
+    public function destroy(int $userId): RedirectResponse
     {
-        $this->userService->delete($id);
+        $this->userService->delete($userId);
 
         return redirect()->route('admin.users.index')
                          ->with('success', 'User deleted!');

@@ -9,7 +9,8 @@ use App\Http\Controllers\UsersController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\BrandController;
-
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\QueueMailController;
 
 // ==========================
 // REDIRECT ROOT
@@ -50,6 +51,12 @@ Route::middleware(['auth', 'role:admin,staff'])
     
     // Brands (admin + staff)
     Route::resource('brands', BrandController::class)->names('brands');
+    
+    // Queue demo: dispatch a queued email
+    Route::post('/queue-demo/mail', QueueMailController::class)->name('queue-demo.mail');
+    
+    // Orders (admin + staff)
+    Route::resource('orders', OrderController::class)->names('orders');
 
 
     // ==========================
@@ -63,5 +70,10 @@ Route::middleware(['auth', 'role:admin,staff'])
             ->names('users');
 
     });
+
+    // Route::resource('orders', OrderController::class)->names('admin.orders.index');
+    // Route::get('orders/{orderId}', OrderController::class)->where('orderId', '[0-9]+')->names('admin.orders.index');
+
+    // Route::get('orders/{orderId}/history', [OrderController::class, 'generateHistory'])->name('orders.history');
 
 });

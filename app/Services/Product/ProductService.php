@@ -101,45 +101,44 @@ class ProductService implements ProductServiceInterface
      *
      * Performs a database transaction to ensure data consistency.
      *
-     * @param array $data Product data including sizes and images
+     * @param array $productData Product data including sizes and images
      * @return Product
      */
-    public function createProduct(array $data): Product
+    public function createProduct(array $productData): Product
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($productData) {
 
-            $sizes = $data['sizes'] ?? [];
-            $images = $data['image'] ?? [];
-            unset($data['sizes']);
-            unset($data['image']);
-            // remove_images is not applicable on create
+            $selectedSizes = $productData['sizes'] ?? [];
+            $uploadedImages = $productData['image'] ?? [];
+            unset($productData['sizes']);
+            unset($productData['image']);
 
             // Create product
-            $product = $this->productRepository->create($data);
+            $createdProduct = $this->productRepository->create($productData);
 
             // Attach sizes (many-to-many relationship)
-            if (!empty($sizes)) {
-                $product->sizes()->sync($sizes);
+            if (!empty($selectedSizes)) {
+                $createdProduct->sizes()->sync($selectedSizes);
             }
 
             // Upload and attach images
-            if (!empty($images)) {
-                $isMain = true;
+            if (!empty($uploadedImages)) {
+                $isMainImage = true;
 
-                foreach ($images as $image) {
-                    $path = $image->store('products', 'public');
+                foreach ($uploadedImages as $imageFile) {
+                    $storedImagePath = $imageFile->store('products', 'public');
 
                     $this->imageRepository->create([
-                        'product_id' => $product->product_id,
-                        'image_path' => $path,
-                        'is_main'    => $isMain ? 1 : 0,
+                        'product_id' => $createdProduct->product_id,
+                        'image_path' => $storedImagePath,
+                        'is_main'    => $isMainImage ? 1 : 0,
                     ]);
 
-                    $isMain = false;
+                    $isMainImage = false;
                 }
             }
 
-            return $product;
+            return $createdProduct;
         });
     }
 
@@ -149,55 +148,55 @@ class ProductService implements ProductServiceInterface
      * Handles image uploads and deletions, and updates size associations.
      * Performs a database transaction to ensure data consistency.
      *
-     * @param int $id Product ID
-     * @param array $data Updated product data
+     * @param int $productId Product ID
+     * @param array $productData Updated product data
      * @return Product|null
      */
-    public function updateProduct(int $id, array $data): ?Product
+    public function updateProduct(int $productId, array $productData): ?Product
     {
-        $product = $this->productRepository->findById($id);
-        if (!$product) return null;
+        $foundProduct = $this->productRepository->findById($productId);
+        if (!$foundProduct) {
+            return null;
+        }
 
-        return DB::transaction(function () use ($id, $data, $product) {
+        return DB::transaction(function () use ($productId, $productData, $foundProduct) {
 
-            $sizes = $data['sizes'] ?? [];
-            $images = $data['image'] ?? [];
-            $removeImages = $data['remove_images'] ?? [];
-            unset($data['remove_images']);
-            
-            unset($data['sizes']);
-            unset($data['image']);
+            $selectedSizes = $productData['sizes'] ?? [];
+            $uploadedImages = $productData['image'] ?? [];
+            $imagesToRemove = $productData['remove_images'] ?? [];
+            unset($productData['remove_images']);
+            unset($productData['sizes']);
+            unset($productData['image']);
 
             // Update product attributes
-            $updatedProduct = $this->productRepository->update($id, $data);
+            $updatedProduct = $this->productRepository->update($productId, $productData);
 
             // Update product sizes
-            $product->sizes()->sync($sizes);
+            $foundProduct->sizes()->sync($selectedSizes);
 
             // Remove selected old images
-            if (!empty($removeImages)) {
-                foreach ($removeImages as $imgId) {
-                    $this->imageRepository->delete((int) $imgId);
+            if (!empty($imagesToRemove)) {
+                foreach ($imagesToRemove as $imageIdToRemove) {
+                    $this->imageRepository->delete((int) $imageIdToRemove);
                 }
             }
 
             // Add new images. If product has no remaining images (after deletions),
             // make the first uploaded image the main image.
-            if (!empty($images)) {
-                $remaining = $this->imageRepository->getByProductId($id)->count();
-                $isMain = ($remaining === 0);
+            if (!empty($uploadedImages)) {
+                $remainingImageCount = $this->imageRepository->getByProductId($productId)->count();
+                $isMainImage = ($remainingImageCount === 0);
 
-                foreach ($images as $image) {
-                    $path = $image->store('products', 'public');
+                foreach ($uploadedImages as $imageFile) {
+                    $storedImagePath = $imageFile->store('products', 'public');
 
                     $this->imageRepository->create([
-                        'product_id' => $id,
-                        'image_path' => $path,
-                        'is_main' => $isMain ? 1 : 0,
+                        'product_id' => $productId,
+                        'image_path' => $storedImagePath,
+                        'is_main'    => $isMainImage ? 1 : 0,
                     ]);
 
-                    // only the very first uploaded should be main when applicable
-                    if ($isMain) $isMain = false;
+                    $isMainImage = false;
                 }
             }
 
@@ -208,11 +207,11 @@ class ProductService implements ProductServiceInterface
     /**
      * Delete a product by its ID.
      *
-     * @param int $id
+     * @param int|string $productId
      * @return bool
      */
-    public function deleteProduct(int $id): bool
+    public function deleteProduct(int|string $productId): bool
     {
-        return $this->productRepository->delete($id);
+        return $this->productRepository->delete($productId);
     }
 }

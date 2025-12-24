@@ -105,7 +105,6 @@ class ProductRepository implements ProductRepositoryInterface
         if (!$product) {
             return null;
         }
-
         $product->update($data);
 
         return $product;

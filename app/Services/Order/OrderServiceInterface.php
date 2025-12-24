@@ -2,6 +2,9 @@
 
 namespace App\Services\Order;
 
+use App\Models\Order;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface OrderServiceInterface
 {
     /**
@@ -9,40 +12,40 @@ interface OrderServiceInterface
      *
      * @param string|null $search
      * @param int $perPage
-     * @return mixed
+     * @return LengthAwarePaginator
      */
-    public function getAllOrders(?string $search = null, int $perPage = 10);
+    public function getAllOrders(?string $search = null, int $perPage = 10): LengthAwarePaginator;
 
     /**
      * Retrieve a single order by ID.
      *
-     * @param int $id
-     * @return mixed
+     * @param int $orderId
+     * @return Order|null
      */
-    public function getOrder(int $id);
+    public function getOrder(int $orderId): ?Order;
 
     /**
      * Create a new order.
      *
-     * @param array $data
-     * @return mixed
+     * @param array $orderData
+     * @return Order
      */
-    public function createOrder(array $data);
+    public function createOrder(array $orderData): Order;
 
     /**
      * Update an existing order.
      *
-     * @param int $id
-     * @param array $data
-     * @return mixed
+     * @param int $orderId
+     * @param array $orderData
+     * @return Order
      */
-    public function updateOrder(int $id, array $data);
+    public function updateOrder(int $orderId, array $orderData): Order;
 
     /**
      * Delete an order by ID.
      *
-     * @param int $id
+     * @param int $orderId
      * @return bool
      */
-    public function deleteOrder(int $id);
+    public function deleteOrder(int $orderId): bool;
 }

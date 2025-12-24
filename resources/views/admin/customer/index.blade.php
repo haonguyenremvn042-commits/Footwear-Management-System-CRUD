@@ -91,10 +91,17 @@
                                 </a>
 
                                 {{-- Delete Button --}}
-                                <a href="#"
-                                   class="px-3 py-1 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600">
-                                    Delete
-                                </a>
+                                <form action="{{ route('admin.customers.destroy', $customer->customer_id) }}"
+                                      method="POST"
+                                      class="js-delete-customer"
+                                      data-customer-name="{{ $customer->customer_name }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button"
+                                            class="px-3 py-1 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 js-open-delete-modal">
+                                        Delete
+                                    </button>
+                                </form>
 
                             </div>
                         </td>
@@ -115,5 +122,77 @@
     </div>
 
 </div>
+
+{{-- Delete Confirmation Modal --}}
+<div id="delete-confirm-modal"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div>
+            <h3 class="text-xl font-semibold text-gray-900">Xác nhận xoá khách hàng</h3>
+            <p class="text-gray-600 mt-2">
+                Bạn có chắc chắn muốn xoá
+                <span class="font-semibold text-red-600" id="delete-modal-customer-name">khách hàng này</span>?
+                Thao tác này không thể hoàn tác.
+            </p>
+        </div>
+        <div class="flex justify-end space-x-3">
+            <button type="button"
+                    id="delete-modal-cancel"
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100">
+                Huỷ
+            </button>
+            <button type="button"
+                    id="delete-modal-confirm"
+                    class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">
+                Xoá
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('delete-confirm-modal');
+    const confirmBtn = document.getElementById('delete-modal-confirm');
+    const cancelBtn = document.getElementById('delete-modal-cancel');
+    const customerNameEl = document.getElementById('delete-modal-customer-name');
+    const openButtons = document.querySelectorAll('.js-open-delete-modal');
+    let formToSubmit = null;
+
+    const openModal = (name, form) => {
+        customerNameEl.textContent = name || 'khách hàng này';
+        formToSubmit = form;
+        modal.classList.remove('hidden');
+    };
+
+    const closeModal = () => {
+        modal.classList.add('hidden');
+        formToSubmit = null;
+    };
+
+    openButtons.forEach((button) => {
+        button.addEventListener('click', function () {
+            const parentForm = this.closest('form');
+            const customerName = parentForm?.dataset?.customerName || 'khách hàng này';
+            openModal(customerName, parentForm);
+        });
+    });
+
+    cancelBtn.addEventListener('click', closeModal);
+
+    confirmBtn.addEventListener('click', function () {
+        if (formToSubmit) {
+            formToSubmit.submit();
+        }
+        closeModal();
+    });
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+});
+</script>
 
 @endsection

@@ -37,7 +37,7 @@ class RoleMiddleware
             $request->session()->regenerateToken();
 
             // Redirect to login with a clear error message
-            return redirect()->route('login')->with('error', 'Bạn không có quyền truy cập khu vực quản trị. Vui lòng đăng nhập bằng tài khoản admin hoặc staff.');
+            return redirect()->route('login')->with('error', 'Bạn không có quyền truy cập');
         }
 
         // Allow request to continue if the role is valid

@@ -44,6 +44,11 @@
             </div>
 
             <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Xác nhận mật khẩu</label>
+                <input type="password" name="password_confirmation" class="w-full border rounded px-3 py-2" required>
+            </div>
+
+            <div class="mb-4">
                 <label class="block text-sm font-medium mb-1">Vai trò</label>
                 <select name="role" class="w-full border rounded px-3 py-2" required>
                     <option value="">-- Chọn vai trò --</option>

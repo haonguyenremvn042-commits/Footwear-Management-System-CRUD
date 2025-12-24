@@ -19,7 +19,8 @@
     {{-- Form --}}
     <form action="{{ route('admin.brands.store') }}" 
           method="POST" 
-          class="bg-white p-6 rounded-xl shadow-lg space-y-6">
+          class="bg-white p-6 rounded-xl shadow-lg space-y-6"
+          data-single-submit="true">
 
         @csrf
 

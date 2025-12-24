@@ -29,6 +29,8 @@ class ProductUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $productId = $this->route('product');
+
         return [
             // Product name must be provided and cannot exceed 255 characters.
             'product_name' => 'required|string|max:255',

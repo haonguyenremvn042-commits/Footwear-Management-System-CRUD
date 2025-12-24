@@ -154,7 +154,7 @@
                             {{-- Delete --}}
                             <form method="POST"
                                   action="{{ route('admin.products.destroy', $product->product_id) }}"
-                                  onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                  data-confirm="Are you sure you want to delete this product?">
                                 @csrf
                                 @method('DELETE')
 

@@ -21,7 +21,8 @@
 
     <!-- Form -->
     <form action="{{ route('admin.categories.store') }}" method="POST"
-          class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 animate-fade-in">
+          class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 animate-fade-in"
+          data-prevent-multiple-submit>
 
         @csrf
 
@@ -50,6 +51,8 @@
         <!-- Buttons -->
         <div class="flex gap-3">
             <button 
+                type="submit"
+                data-loading-text="Đang lưu..."
                 class="px-6 py-2.5 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 active:scale-95 transition">
                 Lưu
             </button>
@@ -72,5 +75,23 @@
         animation: fade-in 0.3s ease-out;
     }
 </style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('form[data-prevent-multiple-submit]').forEach(form => {
+            form.addEventListener('submit', event => {
+                const submitButton = form.querySelector('button[type="submit"]');
+
+                if (!submitButton || submitButton.disabled) {
+                    return;
+                }
+
+                submitButton.disabled = true;
+                submitButton.classList.add('opacity-70', 'cursor-not-allowed');
+                submitButton.textContent = submitButton.dataset.loadingText || submitButton.textContent;
+            });
+        });
+    });
+</script>
 
 @endsection

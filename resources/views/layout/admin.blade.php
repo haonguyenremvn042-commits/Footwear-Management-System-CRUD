@@ -77,6 +77,7 @@
         <!-- Main Content -->
         <main class="flex-1 p-8 fade-in">
 
+            @include('components.flash-messages')
             @yield('content')
 
             <!-- Contact Section -->
@@ -116,6 +117,39 @@
     <footer class="bg-gray-900 text-gray-300 text-center py-4 mt-0">
         © 2025 Admin Dashboard — All Rights Reserved
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Global confirm hook
+            document.querySelectorAll('form[data-confirm]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    const message = form.dataset.confirm || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+                    if (!confirm(message)) {
+                        event.preventDefault();
+                    }
+                });
+            });
+
+            // Prevent double-submit for forms marked with data-single-submit
+            document.querySelectorAll('form[data-single-submit]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    if (form.dataset.submitted === 'true') {
+                        event.preventDefault();
+                        return;
+                    }
+                    form.dataset.submitted = 'true';
+
+                    form.querySelectorAll('button[type="submit"]').forEach((btn) => {
+                        btn.disabled = true;
+                        if (!btn.dataset.originalText) {
+                            btn.dataset.originalText = btn.innerHTML;
+                        }
+                        btn.innerHTML = 'Đang xử lý...';
+                    });
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>

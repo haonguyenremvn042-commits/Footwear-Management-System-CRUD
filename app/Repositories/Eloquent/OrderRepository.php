@@ -4,20 +4,21 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\Order;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class OrderRepository implements OrderRepositoryInterface
 {
     /**
      * Retrieve all orders, optionally filtered by search keyword.
      *
-     * @param string|null $search
+     * @param string|null $searchKeyword
      * @param int $perPage
-     * @return mixed
+     * @return LengthAwarePaginator
      */
-    public function getAll(?string $search = null, int $perPage = 10)
+    public function getAll(?string $searchKeyword = null, int $perPage = 10): LengthAwarePaginator
     {
-        return Order::when($search, function ($q) use ($search) {
-                $q->where('customer_name', 'like', "%{$search}%");
+        return Order::when($searchKeyword, function ($q) use ($searchKeyword) {
+                $q->where('customer_name', 'like', "%{$searchKeyword}%");
             })
             ->orderByDesc('order_id')
             ->paginate($perPage);
@@ -26,49 +27,50 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * Find a specific order by ID.
      *
-     * @param int $id
+     * @param int $orderId
      * @return Order|null
      */
-    public function findById(int $id)
+    public function findById(int $orderId): ?Order
     {
-        return Order::find($id);
+        return Order::find($orderId);
     }
 
     /**
      * Create a new order record.
      *
-     * @param array $data
+     * @param array $orderData
      * @return Order
      */
-    public function create(array $data)
+    public function create(array $orderData): Order
     {
-        return Order::create($data);
+        return Order::create($orderData);
     }
 
     /**
      * Update an existing order record.
      *
-     * @param int $id
-     * @param array $data
+     * @param int $orderId
+     * @param array $orderData
      * @return Order
      */
-    public function update(int $id, array $data)
+    public function update(int $orderId, array $orderData): Order
     {
-        $order = Order::findOrFail($id);
-        $order->update($data);
+        $foundOrder = Order::findOrFail($orderId);
+        $foundOrder->update($orderData);
 
-        return $order;
+        return $foundOrder;
     }
 
     /**
      * Delete an order by its ID.
      *
-     * @param int $id
+     * @param int $orderId
      * @return bool
      */
-    public function delete(int $id)
+    public function delete(int $orderId): bool
     {
-        $order = Order::findOrFail($id);
-        return $order->delete();
+        $foundOrder = Order::findOrFail($orderId);
+
+        return $foundOrder->delete();
     }
 }

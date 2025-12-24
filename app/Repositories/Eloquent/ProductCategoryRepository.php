@@ -4,6 +4,8 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\ProductCategory;
 use App\Repositories\Interfaces\ProductCategoryRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ProductCategoryRepository implements ProductCategoryRepositoryInterface
 {
@@ -14,7 +16,7 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      *
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getAll()
+    public function getAll(): Collection
     {
         return ProductCategory::all();
     }
@@ -26,18 +28,19 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      * @param int $perPage
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function paginate(array $filters = [], int $perPage = 10)
+    public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         $query = ProductCategory::query();
 
         if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where('category_name', 'like', "%{$search}%");
+            $searchTerm = $filters['search'];
+            $query->where('category_name', 'like', "%{$searchTerm}%");
         }
 
         // Order by the model's primary key name (may not be `id`) to avoid SQL errors
-        $model = new ProductCategory();
-        return $query->orderBy($model->getKeyName(), 'desc')->paginate($perPage)->withQueryString();
+        $productCategoryModel = new ProductCategory();
+
+        return $query->orderBy($productCategoryModel->getKeyName(), 'desc')->paginate($perPage)->withQueryString();
     }
 
     /**
@@ -45,12 +48,12 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      *
      * Returns the category model if found, otherwise null.
      *
-     * @param int|string $id
+     * @param int|string $categoryId
      * @return ProductCategory|null
      */
-    public function findById(int|string $id): ?ProductCategory
+    public function findById(int|string $categoryId): ?ProductCategory
     {
-        return ProductCategory::find($id);
+        return ProductCategory::find($categoryId);
     }
 
     /**
@@ -58,12 +61,12 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      *
      * Accepts an array of attributes and returns the created model instance.
      *
-     * @param array $attributes
+     * @param array $categoryData
      * @return ProductCategory
      */
-    public function create(array $attributes): ProductCategory
+    public function create(array $categoryData): ProductCategory
     {
-        return ProductCategory::create($attributes);
+        return ProductCategory::create($categoryData);
     }
 
     /**
@@ -72,20 +75,21 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      * Finds the category by ID and updates its attributes.
      * Returns null if no category is found.
      *
-     * @param int|string $id
-     * @param array      $attributes
+     * @param int|string $categoryId
+     * @param array $categoryData
      * @return ProductCategory|null
      */
-    public function update(int|string $id, array $attributes): ?ProductCategory
+    public function update(int|string $categoryId, array $categoryData): ?ProductCategory
     {
-        $category = ProductCategory::find($id);
+        $foundCategory = ProductCategory::find($categoryId);
 
-        if (!$category) {
+        if (!$foundCategory) {
             return null;
         }
 
-        $category->update($attributes);
-        return $category;
+        $foundCategory->update($categoryData);
+
+        return $foundCategory;
     }
 
     /**
@@ -93,17 +97,17 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
      *
      * Returns true if deletion is successful, otherwise false.
      *
-     * @param int|string $id
+     * @param int|string $categoryId
      * @return bool
      */
-    public function delete(int|string $id): bool
+    public function delete(int|string $categoryId): bool
     {
-        $category = ProductCategory::find($id);
+        $foundCategory = ProductCategory::find($categoryId);
 
-        if (!$category) {
+        if (!$foundCategory) {
             return false;
         }
 
-        return (bool) $category->delete();
+        return (bool) $foundCategory->delete();
     }
 }

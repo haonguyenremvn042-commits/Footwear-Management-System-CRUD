@@ -2,6 +2,10 @@
 
 namespace App\Services\ProductCategories;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Models\ProductCategory;
+
 /**
  * Interface ProductCategoryServiceInterface
  *
@@ -14,16 +18,16 @@ interface ProductCategoryServiceInterface
      *
      * @return mixed
      */
-    public function getAll();
+    public function getAll():Collection;
 
     /**
      * Paginate product categories with optional filters.
      *
      * @param array $filters
      * @param int $perPage
-     * @return mixed
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function paginate(array $filters = [], int $perPage = 10);
+    public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator;
 
     /**
      * Create a new product category.
@@ -31,7 +35,7 @@ interface ProductCategoryServiceInterface
      * @param array $data  The data used to create the category.
      * @return mixed
      */
-    public function store(array $data);
+    public function store(array $categoryData): ?ProductCategory;
 
     /**
      * Find a product category by its ID.
@@ -39,7 +43,7 @@ interface ProductCategoryServiceInterface
      * @param int|string $id  The category ID.
      * @return mixed
      */
-    public function find(int|string $id);
+    public function find(int|string $categoryId): ?ProductCategory;
 
     /**
      * Update a product category by its ID.
@@ -48,7 +52,7 @@ interface ProductCategoryServiceInterface
      * @param array $data      The data to update.
      * @return mixed
      */
-    public function update(int|string $id, array $data);
+    public function update(int|string $categoryId, array $categoryData): ?ProductCategory;
 
     /**
      * Delete a product category by its ID.
@@ -56,5 +60,5 @@ interface ProductCategoryServiceInterface
      * @param string|int $id  The category ID.
      * @return bool
      */
-    public function delete(string|int $id): bool;
+    public function delete(int|string $categoryId): bool;
 }

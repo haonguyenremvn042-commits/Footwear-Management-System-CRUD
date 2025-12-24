@@ -74,7 +74,7 @@
 
                                 {{-- Delete Button --}}
                                 <form method="POST" action="{{ route('admin.brands.destroy', $brand->brand_id) }}"
-                                      onsubmit="return confirm('Bạn chắc chắn muốn xóa thương hiệu này?');">
+                                      data-confirm="Bạn chắc chắn muốn xóa thương hiệu này?">
 
                                     @csrf
                                     @method('DELETE')

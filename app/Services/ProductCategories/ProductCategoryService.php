@@ -4,7 +4,9 @@ namespace App\Services\ProductCategories;
 
 use App\Repositories\Interfaces\ProductCategoryRepositoryInterface;
 use App\Services\ProductCategories\ProductCategoryServiceInterface;
-
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Models\ProductCategory;
 /**
  * Class ProductCategoryService
  *
@@ -27,9 +29,9 @@ class ProductCategoryService implements ProductCategoryServiceInterface
     /**
      * Retrieve all product categories.
      *
-     * @return mixed
+     * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getAll()
+    public function getAll(): Collection
     {
         return $this->repository->getAll();
     }
@@ -39,9 +41,9 @@ class ProductCategoryService implements ProductCategoryServiceInterface
      *
      * @param array $filters
      * @param int $perPage
-     * @return mixed
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function paginate(array $filters = [], int $perPage = 10)
+    public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         return $this->repository->paginate($filters, $perPage);
     }
@@ -49,45 +51,45 @@ class ProductCategoryService implements ProductCategoryServiceInterface
     /**
      * Find a specific product category by ID.
      *
-     * @param int|string $id
-     * @return mixed
+     * @param int|string $categoryId
+     * @return \App\Models\ProductCategory|null
      */
-    public function find(int|string $id)
+    public function find(int|string $categoryId): ?ProductCategory
     {
-        return $this->repository->findById($id);
+        return $this->repository->findById($categoryId);
     }
 
     /**
      * Create a new product category.
      *
-     * @param array $data
-     * @return mixed
+     * @param array $categoryData
+     * @return \App\Models\ProductCategory
      */
-    public function store(array $data)
+    public function store(array $categoryData): ?ProductCategory
     {
-        return $this->repository->create($data);
+        return $this->repository->create($categoryData);
     }
 
     /**
      * Update an existing product category by ID.
      *
-     * @param int|string $id
-     * @param array $data
-     * @return mixed
+     * @param int|string $categoryId
+     * @param array $categoryData
+     * @return \App\Models\ProductCategory|null
      */
-    public function update(int|string $id, array $data)
+    public function update(int|string $categoryId, array $categoryData): ?ProductCategory
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($categoryId, $categoryData);
     }
 
     /**
      * Delete a product category by ID.
      *
-     * @param int|string $id
+     * @param int|string $categoryId
      * @return bool
      */
-    public function delete(int|string $id): bool
+    public function delete(int|string $categoryId): bool
     {
-        return $this->repository->delete($id);
+        return $this->repository->delete($categoryId);
     }
 }

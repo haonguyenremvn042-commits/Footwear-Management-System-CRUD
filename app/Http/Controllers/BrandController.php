@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BrandRequest;
 use App\Services\Brand\BrandServiceInterface;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class BrandController extends Controller
 {
@@ -14,6 +16,8 @@ class BrandController extends Controller
 
     /**
      * Inject BrandServiceInterface.
+     *
+     * @param BrandServiceInterface $brandService
      */
     public function __construct(BrandServiceInterface $brandService)
     {
@@ -22,12 +26,14 @@ class BrandController extends Controller
 
     /**
      * Display all brands with optional search.
+     *
+     * @return View
      */
-    public function index()
+    public function index(): View
     {
         $search = request('search');
         $perPage = request('per_page', 10);
-        
+
         $brands = $this->brandService->getAll($search, $perPage);
 
         return view('admin.brand.index', compact('brands'));
@@ -35,16 +41,21 @@ class BrandController extends Controller
 
     /**
      * Show create form.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('admin.brand.create');
     }
 
     /**
      * Store a new brand.
+     *
+     * @param BrandRequest $request
+     * @return RedirectResponse
      */
-    public function store(BrandRequest $request)
+    public function store(BrandRequest $request): RedirectResponse
     {
         $this->brandService->create($request->validated());
 
@@ -55,8 +66,11 @@ class BrandController extends Controller
 
     /**
      * Show edit form.
+     *
+     * @param int $id
+     * @return View
      */
-    public function edit(int $id)
+    public function edit(int $id): View
     {
         $brand = $this->brandService->find($id);
 
@@ -65,8 +79,12 @@ class BrandController extends Controller
 
     /**
      * Update existing brand.
+     *
+     * @param BrandRequest $request
+     * @param int $id
+     * @return RedirectResponse
      */
-    public function update(BrandRequest $request, int $id)
+    public function update(BrandRequest $request, int $id): RedirectResponse
     {
         $this->brandService->update($id, $request->validated());
 
@@ -77,8 +95,11 @@ class BrandController extends Controller
 
     /**
      * Delete brand.
+     *
+     * @param int $id
+     * @return RedirectResponse
      */
-    public function destroy(int $id)
+    public function destroy(int $id): RedirectResponse
     {
         $this->brandService->delete($id);
 

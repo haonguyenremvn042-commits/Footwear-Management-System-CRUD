@@ -3,7 +3,7 @@
 namespace App\Services\User;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 
@@ -62,11 +62,11 @@ class UserService implements UserServiceInterface
     /**
      * Update an existing user with optional password hashing.
      *
-     * @param int|string $id   The ID of the user to update.
+     * @param int|string $userId  The ID of the user to update.
      * @param array $data      Updated user data.
      * @return User|null
      */
-    public function update(int|string $id, array $data): ?User
+    public function update(int|string $userId, array $data): ?User
     {
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -74,28 +74,28 @@ class UserService implements UserServiceInterface
             unset($data['password']);
         }
 
-        return $this->repository->update($id, $data);
+        return $this->repository->update($userId, $data);
     }
 
     /**
      * Delete a user by ID.
      *
-     * @param int|string $id  The ID of the user to delete.
+     * @param int|string $userId  The ID of the user to delete.
      * @return bool
      */
-    public function delete(int|string $id): bool
+    public function delete(int|string $userId): bool
     {
-        return $this->repository->delete($id);
+        return $this->repository->delete($userId);
     }
 
     /**
      * Find a user by ID.
      *
-     * @param int|string $id  The ID of the user.
+     * @param int|string $userId  The ID of the user.
      * @return User|null
      */
-    public function findById(int|string $id): ?User
+    public function findById(int|string $userId): ?User
     {
-        return $this->repository->findById($id);
+        return $this->repository->findById($userId);
     }
 }

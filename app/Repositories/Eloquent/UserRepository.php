@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -40,12 +41,12 @@ class UserRepository implements UserRepositoryInterface
     /**
      * Find a user by ID.
      *
-     * @param int|string $id
+     * @param int|string $userId
      * @return User|null
      */
-    public function findById(int|string $id): ?User
+    public function findById(int|string $userId): ?User
     {
-        return User::find($id);
+        return User::find($userId);
     }
 
     /**
@@ -62,13 +63,13 @@ class UserRepository implements UserRepositoryInterface
     /**
      * Update an existing user record by ID.
      *
-     * @param int|string $id
+     * @param int|string $userId
      * @param array $data Updated data
      * @return User|null Returns null if user not found
      */
-    public function update(int|string $id, array $data): ?User
+    public function update(int|string $userId, array $data): ?User
     {
-        $user = $this->findById($id);
+        $user = $this->findById($userId);
 
         if (! $user) {
             return null;
@@ -81,12 +82,12 @@ class UserRepository implements UserRepositoryInterface
     /**
      * Delete a user by ID.
      *
-     * @param int|string $id
+     * @param int|string $userId
      * @return bool Returns true on success, false if user not found
      */
-    public function delete(int|string $id): bool
+    public function delete(int|string $userId): bool
     {
-        $user = $this->findById($id);
+        $user = $this->findById($userId);
         return $user ? $user->delete() : false;
     }
 
@@ -113,7 +114,7 @@ class UserRepository implements UserRepositoryInterface
         // Check schema first and fall back to a simple email lookup to avoid SQL errors.
         try {
             if (
-                \Illuminate\Support\Facades\Schema::hasColumn('users', 'status')
+                Schema::hasColumn('users', 'status')
             ) {
                 return User::where('email', $email)
                             ->where('status', 'active')

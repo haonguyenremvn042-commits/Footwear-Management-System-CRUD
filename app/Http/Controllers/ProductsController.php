@@ -7,6 +7,8 @@ use App\Services\Product\ProductServiceInterface;
 use App\Http\Requests\ProductStoreRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class ProductsController extends Controller
 {
@@ -36,24 +38,28 @@ class ProductsController extends Controller
      * @param Request $request
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request):View
     {
-        $search   = $request->get('search');
-        $category = $request->get('category_id');
-        $brand    = $request->get('brand_id');
+        $searchKeyword = $request->get('search');
+        $filterCategoryId = $request->get('category_id');
+        $filterBrandId = $request->get('brand_id');
 
         $filters = [];
-        if ($category) $filters['category_id'] = $category;
-        if ($brand)    $filters['brand_id']    = $brand;
+        if ($filterCategoryId) {
+            $filters['category_id'] = $filterCategoryId;
+        }
+        if ($filterBrandId) {
+            $filters['brand_id'] = $filterBrandId;
+        }
 
-        $products = $this->service->getAllProducts($search, 10, $filters);
+        $paginatedProducts = $this->service->getAllProducts($searchKeyword, 10, $filters);
 
         // Additional data for category/brand filter dropdowns
         $formData = $this->service->getFormData();
 
         return view(
             'admin.products.index',
-            array_merge(['products' => $products], $formData)
+            array_merge(['products' => $paginatedProducts], $formData)
         );
     }
 
@@ -64,11 +70,11 @@ class ProductsController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(): View
     {
-        $data = $this->service->getFormData();
+        $formData = $this->service->getFormData();
 
-        return view('admin.products.create', $data);
+        return view('admin.products.create', $formData);
     }
 
     /**
@@ -80,16 +86,16 @@ class ProductsController extends Controller
      * @param ProductStoreRequest $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(ProductStoreRequest $request)
+    public function store(ProductStoreRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $validatedData = $request->validated();
 
         // Attach uploaded images to the payload
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image');
+            $validatedData['image'] = $request->file('image');
         }
 
-        $this->service->createProduct($data);
+        $this->service->createProduct($validatedData);
 
         return redirect()
             ->route('admin.products.index')
@@ -99,14 +105,14 @@ class ProductsController extends Controller
     /**
      * Display the specified product.
      *
-     * @param string $id
+     * @param int|string $productId
      * @return \Illuminate\View\View
      */
-    public function show(string $id)
+    public function show(int|string $productId): View
     {
-        $product = $this->service->getProductById($id);
+        $product = $this->service->getProductById($productId);
 
-        return view('admin.products.show', compact('product'));
+        return view('admin.products.show', ['product' => $product]);
     }
 
     /**
@@ -115,18 +121,18 @@ class ProductsController extends Controller
      * Loads form data including category/brand/size lists and the product details.
      * If the product does not exist, a 404 error is thrown.
      *
-     * @param int|string $id
+     * @param int|string $productId
      * @return \Illuminate\View\View|\Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(int|string $productId): View
     {
-        $data = $this->service->getFormData($id);
+        $formData = $this->service->getFormData($productId);
 
-        if (!$data || empty($data['product'])) {
+        if (!$formData || empty($formData['product'])) {
             abort(404, 'Product not found');
         }
 
-        return view('admin.products.edit', $data);
+        return view('admin.products.edit', $formData);
     }
 
     /**
@@ -136,26 +142,26 @@ class ProductsController extends Controller
      * Delegates update logic to the service layer and handles failed update attempts.
      *
      * @param ProductUpdateRequest $request
-     * @param int|string $id
+     * @param int|string $productId
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(ProductUpdateRequest $request, $id)
+    public function update(ProductUpdateRequest $request, int|string $productId): RedirectResponse
     {
-        $data = $request->validated();
+        $validatedData = $request->validated();
 
         // Include uploaded files for processing
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image');
+            $validatedData['image'] = $request->file('image');
         }
 
         // IDs of images to be removed
         if ($request->has('remove_images')) {
-            $data['remove_images'] = $request->input('remove_images');
+            $validatedData['remove_images'] = $request->input('remove_images');
         }
 
-        $updated = $this->service->updateProduct((int) $id, $data);
+        $updatedProduct = $this->service->updateProduct((int) $productId, $validatedData);
 
-        if (!$updated) {
+        if (!$updatedProduct) {
             return redirect()
                 ->back()
                 ->withInput()
@@ -172,12 +178,12 @@ class ProductsController extends Controller
      *
      * Delegates delete logic to the service layer.
      *
-     * @param string $id
+     * @param int|string $productId
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function destroy(string $id)
+    public function destroy(int|string $productId): RedirectResponse
     {
-        $this->service->deleteProduct($id);
+        $this->service->deleteProduct($productId);
 
         return redirect()
             ->route('admin.products.index')
